@@ -996,6 +996,12 @@ GAMEDEV_EXTERNAL_RE = re.compile(
 )
 
 
+def shadow_indexed_skills(known_skills: set[str]) -> tuple[str, ...]:
+    """Skills in Shadow's lexical and body indexes. GameDev skills installed alongside are reached only through
+    the family handoff gate; indexing them would crowd Shadow shortlists and shift BM25 statistics."""
+    return tuple(sorted(skill for skill in known_skills if not skill.startswith("gamedev-")))
+
+
 def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: list[str]) -> dict[str, str] | None:
     """Classify a prompt for the GameDev family. Returns None when it does not concern Roblox at all."""
     code_text = GAMEDEV_NOT_CODE_RE.sub(" ", signal_text)
@@ -1356,7 +1362,7 @@ def _owner_shortlist(
     """
     if fixed:
         return [skill for skill in rule_order if skill not in excluded][:SHORTLIST_SIZE]
-    known = tuple(sorted(get_known_skill_names()))
+    known = shadow_indexed_skills(get_known_skill_names())
     translated = retrieve(signal_text, skill_index(REPO_ROOT, known, translate=True))
     allowed = [candidate for candidate in translated if candidate.skill not in excluded]
     lexical = {candidate.skill: (rank, candidate) for rank, candidate in enumerate(allowed)}
@@ -1439,7 +1445,7 @@ def route_prompt(
 
     ranked = []
     if not (is_typo_only or is_trivial_fact or explicit_skills or artifact_audit_owners):
-        index = skill_index(REPO_ROOT, tuple(sorted(known_skills)))
+        index = skill_index(REPO_ROOT, shadow_indexed_skills(known_skills))
         ranked = retrieve(signal_text, index)
 
     matched_ordered: list[str] = []

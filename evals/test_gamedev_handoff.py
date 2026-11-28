@@ -133,8 +133,18 @@ class RoutePromptIntegrationTests(unittest.TestCase):
         skill_router.get_known_skill_names = lambda *args, **kwargs: original() | {skill_router.GAMEDEV_ENTRYPOINT}
         return original
 
-    def test_current_repo_reports_not_installed_and_drops_web_ui_filters(self) -> None:
-        result = skill_router.route_prompt("Tombol di ScreenGui tidak bisa diklik di HP")
+    def test_gamedev_skills_never_enter_shadow_indexes(self) -> None:
+        indexed = skill_router.shadow_indexed_skills(WITH_GAMEDEV | {"gamedev-ui-ux", "gamedev-security"})
+        self.assertFalse([skill for skill in indexed if skill.startswith("gamedev-")])
+        self.assertEqual(set(indexed), SHADOW_ONLY)
+
+    def test_without_gamedev_reports_not_installed_and_drops_web_ui_filters(self) -> None:
+        original = skill_router.get_known_skill_names
+        skill_router.get_known_skill_names = lambda *args, **kwargs: original() - {skill_router.GAMEDEV_ENTRYPOINT}
+        try:
+            result = skill_router.route_prompt("Tombol di ScreenGui tidak bisa diklik di HP")
+        finally:
+            skill_router.get_known_skill_names = original
         self.assertEqual(result["routing_decision"]["family_handoff"]["status"], "not_installed")
         self.assertEqual(result["always_on_ui_skills"], [])
         self.assertNotIn("FRONTEND.md", result["reference_modules"])
