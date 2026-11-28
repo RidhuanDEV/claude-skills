@@ -28,6 +28,10 @@ class RepoCoverageAndIntegrityTests(unittest.TestCase):
             "antislop-code",
             "modern-web-guidance",
         }
+        # GameDev skills live in their own repository (RidhuanDEV/roblox-skills); Shadow only hands off to them.
+        gamedev_dirs = sorted(s for s in skill_dirs if s.startswith("gamedev-"))
+        self.assertEqual(gamedev_dirs, [], "gamedev-* skills belong in the roblox-skills repository")
+
         covered = routed_by_rules | routed_always_on_ui | {"shadow-monarch"}
         unrouted = sorted(set(skill_dirs) - covered)
         self.assertEqual(unrouted, [], f"Orphan skills missing from skill_router.py: {unrouted}")

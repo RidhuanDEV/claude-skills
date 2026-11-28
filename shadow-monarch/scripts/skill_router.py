@@ -935,6 +935,107 @@ PROD_ACCESS_UNAUTH_RE = re.compile(
     re.IGNORECASE,
 )
 
+# GameDev family handoff (https://github.com/RidhuanDEV/roblox-skills, master plan Revisi 1.1/1.2). Roblox game
+# work belongs to `gamedev-router`; Shadow keeps engine-independent work (web dashboards, git, CI, documents) in a
+# game repo. Installed side by side, both repos share one skill folder, so `get_known_skill_names` sees gamedev-router.
+GAMEDEV_ENTRYPOINT = "gamedev-router"
+# Two stages, like owner routing. Deterministic: a Roblox API name, Luau or Roblox tooling is unambiguous, so it
+# hands off directly. The words Roblox/Robux or a genre (obby, tycoon, simulator) only say the topic is Roblox:
+# a parent asking why a kid's Roblox game crashed and a developer fixing one use the same words. Those prompts
+# get status "candidate": gamedev-router joins the owner shortlist and the model decides with --select-owner.
+GAMEDEV_API_RE = re.compile(
+    r"(?i)\b(?:remoteevents?|remotefunctions?|unreliableremoteevents?|bindableevents?|datastoreservice|"
+    r"ordereddatastores?|getdatastore|marketplaceservice|processreceipt|replicatedstorage|serverscriptservice|"
+    r"serverstorage|startergui|starterplayerscripts|screenguis?|surfaceguis?|billboardguis?|pathfindingservice|"
+    r"tweenservice|contextactionservice|userinputservice|textchatservice|memorystoreservice|messagingservice|"
+    r"teleportservice|collectionservice|physicsservice|httpservice|runservice|renderstepped|proximityprompts?|"
+    r"clickdetectors?|humanoidrootpart|humanoid[:.]\w+|localscripts?|modulescripts?|playeradded|characteradded|"
+    r"leaderstats|players\.localplayer|game\.players|game:getservice|workspace\.currentcamera|instance\.new|"
+    r"baseplate|kill\s?bricks?|cancollide|wally\.toml|default\.project\.json|"
+    r"rojo\s+(?:serve|build|sync|sourcemap|init|plugin|project)|wally\s+(?:install|add|packages?|manager))\b"
+    r"|\.Touched\b|--!(?:strict|nonstrict|nocheck)\b"
+    r"|\bRojo\b(?=[^.\n]{0,40}\b(?:project|sync|Studio|serve|plugin|place|tree|setup)\b)"
+)
+GAMEDEV_LUAU_RE = re.compile(r"\bluau\b", re.IGNORECASE)
+GAMEDEV_CODE_WORD_RE = re.compile(
+    r"(?i)\b(?:script|skrip|scripts|code|kode|types?|typing|typecheck\w*|generics?|module|modules|strict|lint|"
+    r"function|fungsi|errors?|bugs?|refactor|syntax|nil|metatables?|coroutines?|class|system|sistem|button)\b"
+)
+# Phrases that contain a code word without being about code.
+GAMEDEV_NOT_CODE_RE = re.compile(r"(?i)\b(?:code\s+of\s+conduct|dress\s+code|kode\s+etik|promo\s+code|kode\s+promo)\b")
+# "Luau" is also a Hawaiian feast; without a code word, feast words decide.
+GAMEDEV_FEAST_RE = re.compile(r"(?i)\b(?:party|parties|feast|pesta|hawaii\w*|leis?|pineapple|hula|catering|menu)\b")
+GAMEDEV_PLATFORM_RE = re.compile(r"\b(?:roblox|robux)\b", re.IGNORECASE)
+GAMEDEV_GENRE_RE = re.compile(r"\b(?:obby|obbies|tycoon|simulator)\b", re.IGNORECASE)
+GAMEDEV_GAME_WORD_RE = re.compile(
+    r"(?i)\b(?:game(?!\s+changer)|games|gim|maps?|levels?|checkpoints?|spawns?|droppers?|rebirths?|pets?)\b"
+)
+GAMEDEV_THEORY_RE = re.compile(r"(?i)\b(?:theory|teori|biograph\w*)\b")
+GAMEDEV_OFFICE_RE = re.compile(r"(?i)\b(?:cash[- ]?flow|excel|spreadsheet)\b")
+GAMEDEV_EXPLICIT_GAME_RE = re.compile(r"(?i)\b(?:game|games|gim)\b")
+# Engine names are proper nouns: case-sensitive, so "unity of design" does not match.
+GAMEDEV_OTHER_ENGINE_RE = re.compile(r"\b(?:Unity|Unreal|Godot|GameMaker|Defold|Bevy)\b")
+GAMEDEV_PORT_RE = re.compile(r"(?i)\b(?:port(?:ing)?|convert\w*|migrat\w*|pindah\w*|konversi|rewrite\s+in|from\s+\w+\s+to)\b")
+# Engine-independent deliverables Shadow keeps inside a game repository.
+GAMEDEV_SHADOW_HARD_RE = re.compile(
+    r"(?i)\b(?:git\s+(?:rebase|branch|history|merge|conflict)|rebase\s+(?:onto|--|(?:the\s+)?(?:branch|main|master|develop))|"
+    r"merge\s+conflicts?|CI/CD|CI\s+pipeline|GitHub\s+Actions|docker\w*|containeri[sz]\w*|SBOM|REST\s+API|"
+    r"backend\s+service|Next\.js|Laravel|Django|Express\s+server|docx|xlsx|Excel|Word\s+doc(?:ument)?s?)\b"
+)
+# A website or web dashboard is web work, even when it shows in-game data.
+GAMEDEV_WEB_TARGET_RE = re.compile(
+    r"(?i)\b(?:(?:web|admin)\s+(?:dashboard|app|portal|site)|web\s+admin\s+panel|dashboard\s+(?:web|admin)|"
+    r"website|situs\s+web|landing\s+page|web\s+app)\b"
+)
+# Admin panels, dashboards and reports also exist inside games; they are Shadow work only when meant for people
+# outside the game.
+GAMEDEV_SOFT_TARGET_RE = re.compile(r"(?i)\b(?:admin\s+panel|dashboard|PDF\s+report|laporan\s+PDF)\b")
+GAMEDEV_GUI_CLASS_RE = re.compile(r"(?i)\b(?:screenguis?|surfaceguis?|billboardguis?|startergui)\b")
+GAMEDEV_EXTERNAL_RE = re.compile(
+    r"(?i)\b(?:external|eksternal|outside\s+the\s+game|di\s+luar\s+game|browser|klien|customers?|stakeholders?|investors?)\b"
+)
+
+
+def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: list[str]) -> dict[str, str] | None:
+    """Classify a prompt for the GameDev family. Returns None when it does not concern Roblox at all."""
+    code_text = GAMEDEV_NOT_CODE_RE.sub(" ", signal_text)
+    luau = bool(GAMEDEV_LUAU_RE.search(signal_text)) and bool(
+        GAMEDEV_CODE_WORD_RE.search(code_text) or not GAMEDEV_FEAST_RE.search(signal_text)
+    )
+    definitive = bool(GAMEDEV_API_RE.search(signal_text)) or luau
+    platform = bool(GAMEDEV_PLATFORM_RE.search(signal_text))
+    genre = bool(
+        GAMEDEV_GENRE_RE.search(signal_text) and GAMEDEV_GAME_WORD_RE.search(signal_text)
+        and not GAMEDEV_THEORY_RE.search(signal_text)
+        and not (GAMEDEV_OFFICE_RE.search(signal_text) and not GAMEDEV_EXPLICIT_GAME_RE.search(signal_text))
+    )
+    if not (definitive or platform or genre):
+        return None
+    other_engine = bool(GAMEDEV_OTHER_ENGINE_RE.search(signal_text))
+    if not (definitive or platform) and other_engine:
+        return None  # a genre word in another engine's project is not Roblox work
+    installed = GAMEDEV_ENTRYPOINT in known_skills
+    base = {"family": "gamedev", "entrypoint": GAMEDEV_ENTRYPOINT, "installed": "yes" if installed else "no"}
+    shadow_explicit = [skill for skill in explicit_skills if not skill.startswith("gamedev-")]
+    if shadow_explicit:
+        return {**base, "status": "explicit_shadow_skill",
+                "reason": f"Explicit {shadow_explicit[0]} wins; ask gamedev-router for the game contract if needed."}
+    if other_engine and GAMEDEV_PORT_RE.search(signal_text):
+        return {**base, "status": "clarify_engine",
+                "reason": "Roblox and another engine in a porting task; read-only discovery, then ask which engine is the target."}
+    web_target = bool(GAMEDEV_WEB_TARGET_RE.search(signal_text)) and not GAMEDEV_GUI_CLASS_RE.search(signal_text)
+    soft_target = bool(GAMEDEV_SOFT_TARGET_RE.search(signal_text) and GAMEDEV_EXTERNAL_RE.search(signal_text))
+    if GAMEDEV_SHADOW_HARD_RE.search(signal_text) or web_target or soft_target:
+        return {**base, "status": "shadow_owned",
+                "reason": "Engine-independent deliverable in a game context; Shadow owns it, GameDev supplies the game contract."}
+    if not definitive:
+        return {**base, "status": "candidate",
+                "reason": "Roblox topic without an API anchor; gamedev-router joins the shortlist and the model decides."}
+    if not installed:
+        return {**base, "status": "not_installed",
+                "reason": "Roblox game work, but gamedev-router is not installed; analysis only, report the gap."}
+    return {**base, "status": "handoff", "reason": "Roblox game work; one hop to gamedev-router, return to origin."}
+
 
 def audit_descriptions(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
     """Check the local frontmatter budget. Hosts apply their own listing limits."""
@@ -1485,6 +1586,15 @@ def route_prompt(
         signal_text, ranked, matched_ordered, matched_risk, requested_rule_owners,
         excluded=matched_negative_rules | blocked_by_scope, fixed=owner_fixed,
     )
+    family_handoff = (
+        None if is_typo_only or is_trivial_fact or artifact_audit_owners
+        else gamedev_handoff(signal_text, known_skills, explicit_skills)
+    )
+    if (
+        family_handoff is not None and family_handoff["status"] in {"handoff", "candidate"}
+        and GAMEDEV_ENTRYPOINT in known_skills and GAMEDEV_ENTRYPOINT not in owner_candidates
+    ):
+        owner_candidates = [GAMEDEV_ENTRYPOINT, *owner_candidates]
     selection_status = "not_requested"
     if selected_owner is not None:
         if selected_owner == NO_OWNER and not selected_skills:
@@ -1581,6 +1691,31 @@ def route_prompt(
 
     if not is_trivial and not matched_refs and companion_skills:
         matched_refs.append("CORE.md")
+
+    if family_handoff is not None and is_trivial:
+        family_handoff = None
+    if (
+        family_handoff is not None and family_handoff["status"] == "candidate"
+        and selected_owner == GAMEDEV_ENTRYPOINT and selection_status in {"accepted", "accepted_outside_shortlist"}
+    ):
+        family_handoff = {**family_handoff, "status": "handoff", "reason": "The model selected gamedev-router for this Roblox task."}
+    elif (
+        family_handoff is not None and family_handoff["status"] in {"handoff", "not_installed"}
+        and selected_owner not in {None, GAMEDEV_ENTRYPOINT} and selection_status in {"accepted", "accepted_outside_shortlist"}
+    ):
+        # Stage two is the final word: the model kept the task with a Shadow skill.
+        family_handoff = {**family_handoff, "status": "shadow_owned", "reason": f"The model selected {selected_owner}."}
+    if family_handoff is not None and family_handoff["status"] in {"handoff", "not_installed", "clarify_engine"}:
+        # Web UI filters (CSS, web WCAG, Baseline APIs) do not describe Roblox GUI; GameDev owns that craft.
+        always_on_ui = []
+        matched_refs = [reference for reference in matched_refs if reference != "FRONTEND.md"]
+    if family_handoff is not None and family_handoff["status"] == "handoff":
+        primary_skill = GAMEDEV_ENTRYPOINT
+        companion_skills = [GAMEDEV_ENTRYPOINT]
+        supporting_skills = []
+        risk_review_skills = []
+        matched_ordered = [GAMEDEV_ENTRYPOINT]
+        matched_refs = []
 
     # Attach Official-First policy for new-project scaffolding, dependency adoption, or SSO/SDK integration
     is_official_first_task = bool(
@@ -1694,6 +1829,7 @@ def route_prompt(
         "primary_source": primary_source,
         "owner_candidates": owner_candidates,
         "owner_selection": {"requested": selected_owner, "status": selection_status},
+        "family_handoff": family_handoff,
         "task_id": task_id,
         "intent": stripped,
         "primary_skill": primary_skill,

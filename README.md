@@ -157,6 +157,10 @@ Codex junctions read this folder directly; re-run `install-codex.ps1` if you mov
 After pulling a new version: re-run the install script (Claude Code) and re-upload the zip (Claude apps; the uploaded
 copy does not update itself). If `GLOBAL.md` changed, paste it into your profile preferences again.
 
+## Companion: GameDev skills for Roblox
+
+Roblox game development has its own skill set in a separate repository, [RidhuanDEV/roblox-skills](https://github.com/RidhuanDEV/roblox-skills), so you can install either one or both. With both installed, the Shadow router recognises Roblox game work (Luau, Roblox Studio, RemoteEvent, DataStore and similar) and hands it to `gamedev-router`; web dashboards, git, CI and documents for your game stay with Shadow. Without GameDev, the router reports `family_handoff.status = not_installed` and does not apply web UI rules to Roblox GUI.
+
 ## Configure for your environment
 
 These are opt-in and live in your own settings, never in this repo:

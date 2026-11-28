@@ -24,6 +24,8 @@ Full list: [GLOBAL.md](GLOBAL.md). The ones that decide most outcomes:
 1. Run `python "shadow-monarch/scripts/skill_router.py" --route "<task and current phase>"` and read `routing_decision.owner_candidates`. Scope blocks, explicit denials and execution limits are already applied.
 2. Pick the one owner whose description fits best; prefer a listed candidate, choose `shadow-monarch` only for real multi-specialist orchestration, and `none` when no specialist is needed. Before confirming, read the chosen description's "Not for" clause; if the request matches it, switch to the sibling it names. Then run the same command with `--select-owner <skill>`; a `rejected_*` status means the choice is out of scope, so keep the router's owner.
 
+**Roblox game work belongs to the GameDev family.** When `routing_decision.family_handoff.status` is `handoff`, hand the task to `gamedev-router` in one hop and take the result back; never run both orchestrators on one task. `candidate` means the prompt only names Roblox: `gamedev-router` is in `owner_candidates`; select it only for Roblox game development, not for player, parent or business questions. `not_installed` means analysis only: report the gap, do not apply web UI rules to Roblox GUI. `shadow_owned` (web dashboard, git, CI, documents in a game repo) stays with Shadow, using GameDev's game contract. `clarify_engine` means read-only discovery, then ask which engine. GameDev is a separate repo: https://github.com/RidhuanDEV/roblox-skills.
+
 Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (at most 4 skills, 4 references, 4 playbooks). Trivial questions load nothing. Re-route when scope or phase changes.
 
 ## Work protocol
