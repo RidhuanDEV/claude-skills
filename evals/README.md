@@ -94,3 +94,16 @@ Use the [Wave 2 session settings](../docs/claude-code-wave2.settings.json) for t
 
 
 [Example session settings](../docs/claude-code-name-only.example.json) show how to keep a manually invoked personal or project skill as `name-only`. Select skills for this profile based on the usage of the intended host. With the profile, the selected skill stays invocable by name and its description is deliberately omitted. Claude Code accepts the optional file through `--settings`. Its `/context all` command reports the live listing for that session. [Claude Code skill visibility](https://code.claude.com/docs/en/settings-reference#skilloverrides) · [Context command](https://code.claude.com/docs/en/commands#all-commands)
+
+## Skill activation eval (cross-agent)
+
+`activation/cases.json` holds 16 EN/ID prompts with `must_include` / `must_not` skills (frontend, backend, negatives).
+
+```bash
+python evals/run_activation_eval.py --mode router            # offline, deterministic
+python evals/run_activation_eval.py --mode agent             # runs claude / codex / gemini if installed
+python evals/run_activation_eval.py --mode agent --agent codex --cmd mine='mycli run {prompt}'
+python evals/run_activation_eval.py --mode export            # one .txt per case to paste into any agent
+```
+
+Agent mode appends a probe asking the agent to print `SKILLS_USED:` and `INSPIRATION_CONSULTED:`. Those lines are self-reported, so treat results as a smoke signal and check the per-case logs in `activation/out/`. Exit code is 1 on any failure; missing CLIs are skipped.
