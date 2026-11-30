@@ -350,4 +350,5 @@ Run these alongside the core Delivery Gate when the task is UI work. All answers
 | :--- | :--- |
 | Core Web Vitals Thresholds (`LCP`, `INP`, `CLS` Field Measurement) | [references/CORE-WEB-VITALS.md](references/CORE-WEB-VITALS.md) |
 | Production Web Baseline Checklist (Doctype, HTTPS, Pinned Scripts, Secrets) | [references/WEB-BASELINE.md](references/WEB-BASELINE.md) |
+| Design Inspiration & Prompt Sources (Brief-First, Pattern Extraction, Licensing) | [references/DESIGN-INSPIRATION-SOURCES.md](references/DESIGN-INSPIRATION-SOURCES.md) |
 | Keep-Lean UI Filter Evaluation Suite & Boundary Red Flags | [evaluations.md](evaluations.md) |
