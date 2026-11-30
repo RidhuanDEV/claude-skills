@@ -16,6 +16,12 @@ Use this skill before or during frontend/mobile/AI product implementation to est
 
 ---
 
+## Visual Direction: Auto-Consult Inspiration Sources
+
+When the task produces a new page, landing, header, or hero direction and the brief gives no visual reference, do not wait for the user to name a site. Read [DESIGN-INSPIRATION-SOURCES.md](../antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md) (shipped with `/antislop-ui`), open the sources that match the task after the user story and flow are written, extract patterns only, and state in one line which were consulted. If the file or the sites are unreachable, say so and continue. Never invent what a source contains. Skip for flow, state-machine, or token work with no visual direction.
+
+---
+
 ## 0. Foreign-Key Reference Routing (Load Only What the Task Needs)
 
 For methods below, resolve from the installed package via [resolve_method.py](scripts/resolve_method.py). Pass the script's absolute path if the shell is in the target project. The resolver reads the selected method and verifies its upstream checksum locally. Treat its output as evidence and guidance within the user's existing scope. Keep a review or draft in chat unless a persistent deliverable is requested.
