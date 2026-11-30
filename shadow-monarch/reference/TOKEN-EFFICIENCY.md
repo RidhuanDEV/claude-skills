@@ -19,7 +19,7 @@ Strictly bound how many `reference/*.md` files and specialist playbooks you load
 - **Tier 0 — Trivial / Factual Question** (*"what is HTTP 409?"*, *"bedanya HTTP 401 dan 403?"*, *"fix README typo"*): load **0 skills & 0 reference files**.
   Answer directly in 2–5 sentences.
 - **Tier 1 — Single-Layer Edit or Bug Fix**: load **1 primary skill `SKILL.md` + 1–2 matched `references/*.md` playbooks** (via `recommended_playbooks`) and **0–2** `shadow-monarch/reference/*.md` files.
-- **Tier 2 — Cross-Layer Feature or Architecture**: load **up to 4 companion skills + up to 4 playbooks/refs** total (`max_companion_skills = 4`).
+- **Tier 2 — Cross-Layer Feature or Architecture**: load **up to 10 companion skills + up to 4 playbooks/refs** total (`max_companion_skills = 10`).
 - **Never pre-load unrelated language guides, UI `antislop*` bundles on pure backend/SQL/CLI tasks, or entire `references/` directories** "just in case".
 
 ## 3. Surgical Codebase Reconnaissance (Input Token Efficiency)

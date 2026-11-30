@@ -1390,7 +1390,7 @@ def _owner_shortlist(
 
 def route_prompt(
     prompt: str,
-    max_companion_skills: int = 4,
+    max_companion_skills: int = 10,
     task_id: str = "TASK-AUTO",
     repo_context: dict[str, Any] | None = None,
     selected_owner: str | None = None,
@@ -3016,7 +3016,7 @@ def run_self_test() -> dict[str, Any]:
         if dr["primary_skill"] != "shadow-monarch":
             recorded_skills.add(dr["primary_skill"])
         ok_policy = input_policy["channel"] == "INTERACTIVE_IF_AVAILABLE" and input_policy["wait_before_dependent_work"] and not input_policy["repeat_resolved_questions"]
-        ok_budget = load_list == recorded_skills and len(load_list) <= 4 and len(routed["reference_modules"]) <= 4
+        ok_budget = load_list == recorded_skills and len(load_list) <= 10 and len(routed["reference_modules"]) <= 4
 
         results.append(
             {

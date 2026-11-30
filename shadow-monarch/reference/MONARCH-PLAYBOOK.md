@@ -125,7 +125,7 @@ For non-trivial work, route in two stages:
 1. Run `python "shadow-monarch/scripts/skill_router.py" --route "<task and current phase>"` and read `routing_decision.owner_candidates`. Scope blocks, explicit denials and execution limits are already applied to that list.
 2. Pick the one owner whose description fits the request best; prefer a listed candidate, choose `shadow-monarch` only for real multi-specialist orchestration, and `none` when no specialist is needed. Before confirming, read the chosen description's "Not for" clause: if the request matches it, switch to the sibling it names. Then run the same command with `--select-owner <skill>`; a `rejected_*` status means the choice is out of scope, so keep the router's owner.
 
-Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills`, and `reference_modules` from the validated result (`<= 4` companion skills, `<= 4` refs, `<= 4` playbooks) as the load lists. Re-route whenever scope or phase materially changes. Trivial requests use `0` companion skills, `0` playbooks, and `0` references.
+Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills`, and `reference_modules` from the validated result (`<= 10` companion skills, `<= 4` refs, `<= 4` playbooks) as the load lists. Re-route whenever scope or phase materially changes. Trivial requests use `0` companion skills, `0` playbooks, and `0` references.
 
 ## Communication
 

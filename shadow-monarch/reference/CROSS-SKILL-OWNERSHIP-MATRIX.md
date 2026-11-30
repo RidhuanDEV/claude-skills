@@ -28,7 +28,7 @@
 | **Release Rollout, Feature Flags & Rollback** | `shadow-release` | `shadow-ops`, `shadow-compat`, `shadow-supplychain` | `shadow-ops` owns infrastructure & servers; `shadow-release` owns change window, canary & rollback criteria. |
 | **Requirements, Planning, UAT & Handover** | `shadow-discovery` / `shadow-plan` / `shadow-uat` / `shadow-handover` | `shadow-pmo`, `shadow-doc` | Requirements (`discovery`) != sprint tasks (`plan`) != staging acceptance (`uat`) != contractual BAST (`handover`) != AI session memory (`handoff`). |
 | **Solution vs Enterprise Architecture** | `shadow-architect` vs `shadow-ea` | `shadow-modernize`, `shadow-grc` | Single-application C4/ADRs (`shadow-architect`) != multi-app TOGAF/SPBE portfolio (`shadow-ea`). |
-| **Cross-Skill Routing, Budgets & Gate Policy** | `shadow-monarch` | `shadow-quality`, `shadow-eval` | Always enforces `1` accountable `primary_skill`, `<= 4` companion skills, `<= 4` reference modules, and `L0`–`L4` execution boundaries. |
+| **Cross-Skill Routing, Budgets & Gate Policy** | `shadow-monarch` | `shadow-quality`, `shadow-eval` | Always enforces `1` accountable `primary_skill`, `<= 10` companion skills, `<= 4` reference modules, and `L0`–`L4` execution boundaries. |
 
 ---
 
@@ -36,7 +36,7 @@
 
 Every non-trivial task routed via `shadow-monarch/scripts/skill_router.py` produces a structured Decision Record enforcing:
 - **Accountability:** Exactly one `primary_skill` owns final technical synthesis; `supporting_skills` and `risk_review_skills` contribute scoped inputs without contradicting the owner's boundaries.
-- **Budget Discipline:** Total active companion skills `<= 4`; loaded `reference_modules <= 4`; trivial tasks load `0` reference modules.
+- **Budget Discipline:** Total active companion skills `<= 10`; loaded `reference_modules <= 4`; trivial tasks load `0` reference modules.
 - **2-Step Progressive Disclosure:** Load `SKILL.md`, inspect `## Reference Guide`, and load only the `1–2` `references/*.md` files matching the active subtask.
 - **Safety & Approval Boundary:** `permission_policy.max_auto_level` bounds execution (`L0_READ_ONLY` for code review; `L1_SAFE_VERIFICATION` for local unit/offline checks; explicit Monarch approval mandatory for `L2`/`L3`/`L4`).
 

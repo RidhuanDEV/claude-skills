@@ -26,7 +26,7 @@ Full list: [GLOBAL.md](GLOBAL.md). The ones that decide most outcomes:
 
 **Roblox game work belongs to the GameDev family.** When `routing_decision.family_handoff.status` is `handoff`, hand the task to `gamedev-router` in one hop and take the result back; never run both orchestrators on one task. `candidate` means the prompt only names Roblox: `gamedev-router` is in `owner_candidates`; select it only for Roblox game development, not for player, parent or business questions. `not_installed` means analysis only: report the gap, do not apply web UI rules to Roblox GUI. `shadow_owned` (web dashboard, git, CI, documents in a game repo) stays with Shadow, using GameDev's game contract. `clarify_engine` means read-only discovery, then ask which engine. GameDev is a separate repo: https://github.com/RidhuanDEV/roblox-skills.
 
-Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (at most 4 skills, 4 references, 4 playbooks). Trivial questions load nothing. Re-route when scope or phase changes.
+Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (at most 10 skills, 4 references, 4 playbooks). Trivial questions load nothing. Re-route when scope or phase changes.
 
 ## Work protocol
 
