@@ -585,7 +585,7 @@ ROUTING_RULES: list[dict[str, Any]] = [
         "layer": "risk",
         "references": ["FRONTEND.md", "sub-QA-AUTOMATION.md"],
         "include": re.compile(
-            r"\b(?:Playwright|browser\s+E2E|(?:coba|uji|buka)\b[^\n.!?]{0,32}\b(?:di\s+peramban|browser\s+nyata)|375px|mobile\s+viewport\s+overflow|console\s+error\s+in\s+browser|UI\s+click[- ]through|"
+            r"\b(?:Playwright|browser\s+E2E|(?:coba|uji|buka)\b[^\n.!?]{0,32}\b(?:di\s+peramban|browser\s+nyata)|mobile\s+viewport\s+overflow|console\s+error\s+in\s+browser|UI\s+click[- ]through|"
             r"visual\s+regression|toHaveScreenshot|HAR\s+recording|Playwright\s+trace|storageState)\b",
             re.IGNORECASE,
         ),
@@ -862,13 +862,17 @@ UI_ANTISLOP_RE = re.compile(
     r"\b(?:UI|frontend|halaman|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
     r"component|komponen|card|dropdown|dialog|drawer|table|tabel|tabs|sidebar|header|footer|input|select|"
     r"badge|toast|popover|tooltip|accordion|theme|styling|form|modal|navbar|dashboard|tombol|button|layout|"
-    r"mobile\s+responsive)\b",
+    r"mobile\s+responsive|font|fonts|typography|tipografi|typeface)\b",
+    re.IGNORECASE,
+)
+ABBREVIATION_QUESTION_RE = re.compile(
+    r"^\s*(?:what\s+does\s+\S+\s+(?:stand\s+for|mean)|apa\s+kepanjangan\s+\S+|singkatan\s+dari\s+\S+)\b",
     re.IGNORECASE,
 )
 UI_STRONG_SIGNAL_RE = re.compile(
     r"\b(?:UI|frontend|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
     r"component|komponen|dropdown|dialog|drawer|tabs|sidebar|badge|toast|popover|tooltip|"
-    r"accordion|theme|styling|modal|navbar|dashboard|tombol|button|layout|mobile\s+responsive|data\s+table)\b",
+    r"accordion|theme|styling|modal|navbar|dashboard|tombol|button|layout|mobile\s+responsive|data\s+table|font|fonts|typography|tipografi|typeface)\b",
     re.IGNORECASE,
 )
 NON_UI_HOMOGRAPH_RE = re.compile(
@@ -918,7 +922,7 @@ TYPO_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 TRIVIAL_FACT_RE = re.compile(
-    r"^\s*(?:apa\s+itu|apa\s+bedanya|bedanya|what\s+is|difference\s+between|jelaskan\s+singkat|berapa|bagi\s+benchmark|knp|kenapa)\b",
+    r"^\s*(?:what\s+does|apa\s+kepanjangan|singkatan\s+dari|apa\s+itu|apa\s+bedanya|bedanya|what\s+is|difference\s+between|jelaskan\s+singkat|berapa|bagi\s+benchmark|knp|kenapa)\b",
     re.IGNORECASE,
 )
 # A question about a specific library version or code identifier needs version-accurate docs.
@@ -1390,7 +1394,7 @@ def _owner_shortlist(
 
 def route_prompt(
     prompt: str,
-    max_companion_skills: int = 4,
+    max_companion_skills: int = 10,
     task_id: str = "TASK-AUTO",
     repo_context: dict[str, Any] | None = None,
     selected_owner: str | None = None,
@@ -1515,7 +1519,7 @@ def route_prompt(
             UI_STRONG_SIGNAL_RE.search(ui_signal_text)
         )
         weak_ui_only = not UI_STRONG_SIGNAL_RE.search(ui_signal_text)
-        if UI_ANTISLOP_RE.search(ui_signal_text) and not is_non_ui_work:
+        if UI_ANTISLOP_RE.search(ui_signal_text) and not is_non_ui_work and not ABBREVIATION_QUESTION_RE.match(signal_text):
             for ui_skill in ("antislop", "antislop-ui", "antislop-layoutmobile", "antislop-human", "modern-web-guidance"):
                 if ui_skill in known_skills and ui_skill not in matched_ordered and ui_skill not in matched_negative_rules:
                     always_on_ui.append(ui_skill)
@@ -3016,7 +3020,7 @@ def run_self_test() -> dict[str, Any]:
         if dr["primary_skill"] != "shadow-monarch":
             recorded_skills.add(dr["primary_skill"])
         ok_policy = input_policy["channel"] == "INTERACTIVE_IF_AVAILABLE" and input_policy["wait_before_dependent_work"] and not input_policy["repeat_resolved_questions"]
-        ok_budget = load_list == recorded_skills and len(load_list) <= 4 and len(routed["reference_modules"]) <= 4
+        ok_budget = load_list == recorded_skills and len(load_list) <= 10 and len(routed["reference_modules"]) <= 4
 
         results.append(
             {

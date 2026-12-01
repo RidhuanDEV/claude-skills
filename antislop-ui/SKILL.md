@@ -14,6 +14,7 @@ allowed-tools: Read Write Edit Glob Grep
 - Load together with `antislop.md` whenever the task is UI or visual work. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds UI-specific depth.
 - Every entry has the same shape: **Tell** (the pattern), **Why** (why it reads as slop), **Fix** (what to do instead), with the governing core rule cited as R-XX.
 - The Delivery Gate in the core remains the gate. The "UI Skill Checklist" at the end of this file is the UI-specific supplement to run alongside it.
+- **Auto-consult inspiration sources.** When the task designs a new page, section, header, hero, landing, or type pairing, do not wait for the user to name a site. After the brief is written, open the sources in [references/DESIGN-INSPIRATION-SOURCES.md](references/DESIGN-INSPIRATION-SOURCES.md) that match the task (header → header.design, landing → landdding.com and recent.design, prompt wording → jiro.build, fonts → fontinlogo.com), extract patterns per that file, and say in one line which were consulted. If the sources cannot be fetched (no browsing tool, no network, blocked or gated page), say so and continue without them. Never invent what a source contains. Skip this for small edits to an existing design system.
 
 ## Visual & Color
 
@@ -350,4 +351,5 @@ Run these alongside the core Delivery Gate when the task is UI work. All answers
 | :--- | :--- |
 | Core Web Vitals Thresholds (`LCP`, `INP`, `CLS` Field Measurement) | [references/CORE-WEB-VITALS.md](references/CORE-WEB-VITALS.md) |
 | Production Web Baseline Checklist (Doctype, HTTPS, Pinned Scripts, Secrets) | [references/WEB-BASELINE.md](references/WEB-BASELINE.md) |
+| Design Inspiration & Prompt Sources (Brief-First, Pattern Extraction, Licensing) | [references/DESIGN-INSPIRATION-SOURCES.md](references/DESIGN-INSPIRATION-SOURCES.md) |
 | Keep-Lean UI Filter Evaluation Suite & Boundary Red Flags | [evaluations.md](evaluations.md) |

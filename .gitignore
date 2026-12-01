@@ -6,3 +6,4 @@ __pycache__/
 shadow-doc/output/
 shadow-git/output/
 .playwright-mcp/
+evals/activation/out/
