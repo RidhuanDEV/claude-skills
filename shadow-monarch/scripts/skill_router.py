@@ -585,7 +585,7 @@ ROUTING_RULES: list[dict[str, Any]] = [
         "layer": "risk",
         "references": ["FRONTEND.md", "sub-QA-AUTOMATION.md"],
         "include": re.compile(
-            r"\b(?:Playwright|browser\s+E2E|(?:coba|uji|buka)\b[^\n.!?]{0,32}\b(?:di\s+peramban|browser\s+nyata)|375px|mobile\s+viewport\s+overflow|console\s+error\s+in\s+browser|UI\s+click[- ]through|"
+            r"\b(?:Playwright|browser\s+E2E|(?:coba|uji|buka)\b[^\n.!?]{0,32}\b(?:di\s+peramban|browser\s+nyata)|mobile\s+viewport\s+overflow|console\s+error\s+in\s+browser|UI\s+click[- ]through|"
             r"visual\s+regression|toHaveScreenshot|HAR\s+recording|Playwright\s+trace|storageState)\b",
             re.IGNORECASE,
         ),
