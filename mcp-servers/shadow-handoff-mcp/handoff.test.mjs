@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 import {
   handleListHandoffs,
@@ -140,5 +141,70 @@ test('C03: legacy handoff without latest.json or readinessLevel is flagged as UN
     else process.env.SHADOW_HANDOFF_ROOT = prevRoot
     fs.rmSync(handoffRoot, { recursive: true, force: true })
     fs.rmSync(repoDir, { recursive: true, force: true })
+  }
+})
+
+test('stdio starts through a compatibility link', () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-handoff-entry-'))
+  try {
+    const linkedEntry = path.join(tempDir, 'legacy')
+    fs.symlinkSync(fileURLToPath(new URL('.', import.meta.url)), linkedEntry, 'junction')
+    const response = execFileSync(process.execPath, [path.join(linkedEntry, 'index.mjs')], {
+      input: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) + '\n',
+      encoding: 'utf8',
+      timeout: 5000,
+    })
+    assert.ok(JSON.parse(response).result.tools.some((tool) => tool.name === 'load_handoff'))
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true })
+  }
+})
+
+test('a relocated project resolves its own snapshot before its workspace parent', () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shadow-handoff-relocated-'))
+  const handoffRoot = path.join(tempDir, 'store')
+  const original = path.join(tempDir, 'game')
+  const workspace = path.join(tempDir, 'workspace')
+  const moved = path.join(workspace, 'game')
+  const sibling = path.join(workspace, 'game-tools')
+  const previousRoot = process.env.SHADOW_HANDOFF_ROOT
+  process.env.SHADOW_HANDOFF_ROOT = handoffRoot
+
+  function save(projectPath, title) {
+    return handleSaveHandoff({
+      projectPath,
+      title,
+      currentGoal: title,
+      completedWork: [],
+      nextSteps: [],
+      readinessLevel: 'PLANNED',
+      untestedSurfaces: [],
+    })
+  }
+
+  try {
+    for (const directory of [original, workspace, sibling]) {
+      fs.mkdirSync(directory)
+    }
+    const savedGame = save(original, 'Game snapshot')
+    const savedWorkspace = save(workspace, 'Workspace snapshot')
+    fs.renameSync(original, moved)
+    fs.symlinkSync(moved, original, 'junction')
+
+    const loaded = handleLoadHandoff({ projectPath: moved })
+    assert.equal(loaded.matchedBy, 'same_real_project_path')
+    assert.equal(loaded.latestMdPath, savedGame.latestMdPath)
+
+    const history = handleLoadHandoff({ projectPath: moved, handoffId: savedGame.handoffId })
+    assert.equal(history.matchedBy, 'same_real_project_path')
+    assert.match(history.markdown, /Game snapshot/)
+
+    const unrelated = handleLoadHandoff({ projectPath: sibling })
+    assert.equal(unrelated.matchedBy, 'parent_or_subfolder_match')
+    assert.equal(unrelated.latestMdPath, savedWorkspace.latestMdPath)
+  } finally {
+    if (previousRoot === undefined) delete process.env.SHADOW_HANDOFF_ROOT
+    else process.env.SHADOW_HANDOFF_ROOT = previousRoot
+    fs.rmSync(tempDir, { recursive: true, force: true })
   }
 })

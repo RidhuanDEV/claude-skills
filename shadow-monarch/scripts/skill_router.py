@@ -943,22 +943,42 @@ PROD_ACCESS_UNAUTH_RE = re.compile(
 # work belongs to `gamedev-router`; Shadow keeps engine-independent work (web dashboards, git, CI, documents) in a
 # game repo. Installed side by side, both repos share one skill folder, so `get_known_skill_names` sees gamedev-router.
 GAMEDEV_ENTRYPOINT = "gamedev-router"
-# Two stages, like owner routing. Deterministic: a Roblox API name, Luau or Roblox tooling is unambiguous, so it
-# hands off directly. The words Roblox/Robux or a genre (obby, tycoon, simulator) only say the topic is Roblox:
+# A distinctive API, Luau, or Roblox tooling can hand off directly. Shared names need supporting game context.
+# The words Roblox/Robux or a genre (obby, tycoon, simulator) only say the topic is Roblox:
 # a parent asking why a kid's Roblox game crashed and a developer fixing one use the same words. Those prompts
 # get status "candidate": gamedev-router joins the owner shortlist and the model decides with --select-owner.
 GAMEDEV_API_RE = re.compile(
-    r"(?i)\b(?:remoteevents?|remotefunctions?|unreliableremoteevents?|bindableevents?|datastoreservice|"
-    r"ordereddatastores?|getdatastore|marketplaceservice|processreceipt|replicatedstorage|serverscriptservice|"
+    r"(?i)\b(?:bindableevents?|datastoreservice|ordereddatastores?|getdatastore|marketplaceservice|"
+    r"replicatedstorage|serverscriptservice|"
     r"serverstorage|startergui|starterplayerscripts|screenguis?|surfaceguis?|billboardguis?|pathfindingservice|"
     r"tweenservice|contextactionservice|userinputservice|textchatservice|memorystoreservice|messagingservice|"
-    r"teleportservice|collectionservice|physicsservice|httpservice|runservice|renderstepped|proximityprompts?|"
+    r"teleportservice|collectionservice|renderstepped|proximityprompts?|"
     r"clickdetectors?|humanoidrootpart|humanoid[:.]\w+|localscripts?|modulescripts?|playeradded|characteradded|"
-    r"leaderstats|players\.localplayer|game\.players|game:getservice|workspace\.currentcamera|instance\.new|"
-    r"baseplate|kill\s?bricks?|cancollide|wally\.toml|default\.project\.json|"
+    r"leaderstats|players\.localplayer|game\.players|game:getservice|workspace\.currentcamera|"
+    r"kill\s?bricks?|cancollide|wally\.toml|default\.project\.json|"
     r"rojo\s+(?:serve|build|sync|sourcemap|init|plugin|project)|wally\s+(?:install|add|packages?|manager))\b"
-    r"|\.Touched\b|--!(?:strict|nonstrict|nocheck)\b"
+    r"|\bhttpservice\s*:\s*(?:getasync|postasync|requestasync)\b|\brunservice[.:]heartbeat\b"
+    r"""|\binstance\.new\(\s*(?:'Part'|"Part")\s*[,)]"""
     r"|\bRojo\b(?=[^.\n]{0,40}\b(?:project|sync|Studio|serve|plugin|place|tree|setup)\b)"
+)
+GAMEDEV_CONTEXTUAL_API_RE = re.compile(
+    r"(?i)\b(?:remoteevents?|remotefunctions?|unreliableremoteevents?|processreceipt|physicsservice|"
+    r"httpservice|runservice|instance\.new|baseplate)\b|\.touched\b|--!(?:strict|nonstrict|nocheck)\b"
+)
+GAMEDEV_API_CONTEXT_RE = re.compile(
+    r"(?i)\b(?:obby|respawn(?:s|ed|ing)?|developer\s+products?|(?:my|our)\s+game|"
+    r"onserverevent|onclientevent|onserverinvoke|onclientinvoke|fireserver|fireclient|"
+    r"not\s+firing\s+on\s+(?:the\s+)?client|spam\s+exploit|remoteevents?\s+exploit)\b"
+)
+GAMEDEV_TYPED_DIRECTIVE_RE = re.compile(
+    r"(?i)--!(?:strict|nonstrict|nocheck)\b[^;.!?\n]{0,50}\b(?:type\s+errors?|typechecking)\b"
+    r"|\b(?:type\s+errors?|typechecking)\b[^;.!?\n]{0,40}"
+    r"\b(?:by\s+adding|with|dengan|pakai)\s+--!(?:strict|nonstrict|nocheck)\b"
+)
+GAMEDEV_NEGATED_USAGE_RE = re.compile(
+    SCOPE_DENIAL + r"(?:use|using|call|calling|gunakan|memakai|pakai)\b"
+    r"(?:(?!\b(?:but|instead|then|tapi|tetapi|namun|lalu)\b|[.!?](?=\s|$))[^;,\n])*",
+    re.IGNORECASE,
 )
 GAMEDEV_LUAU_RE = re.compile(r"\bluau\b", re.IGNORECASE)
 GAMEDEV_CODE_WORD_RE = re.compile(
@@ -984,12 +1004,20 @@ GAMEDEV_PORT_RE = re.compile(r"(?i)\b(?:port(?:ing)?|convert\w*|migrat\w*|pindah
 GAMEDEV_SHADOW_HARD_RE = re.compile(
     r"(?i)\b(?:git\s+(?:rebase|branch|history|merge|conflict)|rebase\s+(?:onto|--|(?:the\s+)?(?:branch|main|master|develop))|"
     r"merge\s+conflicts?|CI/CD|CI\s+pipeline|GitHub\s+Actions|docker\w*|containeri[sz]\w*|SBOM|REST\s+API|"
-    r"backend\s+service|Next\.js|Laravel|Django|Express\s+server|docx|xlsx|Excel|Word\s+doc(?:ument)?s?)\b"
+    r"backend\s+service|Next\.js|Laravel|Django|Express\s+server|docx|xlsx|Excel|Word\s+doc(?:ument)?s?|"
+    r"(?:write|create|update|draft|generate|buat(?:kan)?|tulis|perbarui)\s+(?:(?:an?|the)\s+)?"
+    r"(?:readme|(?:api\s+)?documentation|dokumentasi))\b"
 )
 # A website or web dashboard is web work, even when it shows in-game data.
-GAMEDEV_WEB_TARGET_RE = re.compile(
-    r"(?i)\b(?:(?:web|admin)\s+(?:dashboard|app|portal|site)|web\s+admin\s+panel|dashboard\s+(?:web|admin)|"
-    r"website|situs\s+web|landing\s+page|web\s+app)\b"
+GAMEDEV_WEB_TARGET = (
+    r"(?:(?:web|admin)\s+(?:dashboard|app|portal|site)|web\s+admin\s+panel|dashboard\s+(?:web|admin)|"
+    r"website|situs\s+web|landing\s+page)"
+)
+GAMEDEV_WEB_TARGET_RE = re.compile(rf"\b{GAMEDEV_WEB_TARGET}\b", re.IGNORECASE)
+GAMEDEV_WEB_DELIVERABLE_RE = re.compile(
+    r"\b(?:build|create|design|develop|implement|fix|update|buat(?:kan)?|bangun|rancang|perbaiki)\s+"
+    rf"(?:(?:an?|the|our|my|external)\s+){{0,3}}{GAMEDEV_WEB_TARGET}\b(?!\s+(?:link|url)\b)",
+    re.IGNORECASE,
 )
 # Admin panels, dashboards and reports also exist inside games; they are Shadow work only when meant for people
 # outside the game.
@@ -1008,12 +1036,18 @@ def shadow_indexed_skills(known_skills: set[str]) -> tuple[str, ...]:
 
 def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: list[str]) -> dict[str, str] | None:
     """Classify a prompt for the GameDev family. Returns None when it does not concern Roblox at all."""
+    signal_text = GAMEDEV_NEGATED_USAGE_RE.sub(" ", signal_text)
     code_text = GAMEDEV_NOT_CODE_RE.sub(" ", signal_text)
     luau = bool(GAMEDEV_LUAU_RE.search(signal_text)) and bool(
         GAMEDEV_CODE_WORD_RE.search(code_text) or not GAMEDEV_FEAST_RE.search(signal_text)
     )
-    definitive = bool(GAMEDEV_API_RE.search(signal_text)) or luau
     platform = bool(GAMEDEV_PLATFORM_RE.search(signal_text))
+    other_engine = bool(GAMEDEV_OTHER_ENGINE_RE.search(signal_text))
+    api_context = platform or (not other_engine and bool(GAMEDEV_API_CONTEXT_RE.search(signal_text)))
+    definitive = bool(
+        luau or GAMEDEV_API_RE.search(signal_text) or GAMEDEV_TYPED_DIRECTIVE_RE.search(signal_text)
+        or (api_context and GAMEDEV_CONTEXTUAL_API_RE.search(signal_text))
+    )
     genre = bool(
         GAMEDEV_GENRE_RE.search(signal_text) and GAMEDEV_GAME_WORD_RE.search(signal_text)
         and not GAMEDEV_THEORY_RE.search(signal_text)
@@ -1021,7 +1055,6 @@ def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: l
     )
     if not (definitive or platform or genre):
         return None
-    other_engine = bool(GAMEDEV_OTHER_ENGINE_RE.search(signal_text))
     if not (definitive or platform) and other_engine:
         return None  # a genre word in another engine's project is not Roblox work
     installed = GAMEDEV_ENTRYPOINT in known_skills
@@ -1033,7 +1066,9 @@ def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: l
     if other_engine and GAMEDEV_PORT_RE.search(signal_text):
         return {**base, "status": "clarify_engine",
                 "reason": "Roblox and another engine in a porting task; read-only discovery, then ask which engine is the target."}
-    web_target = bool(GAMEDEV_WEB_TARGET_RE.search(signal_text)) and not GAMEDEV_GUI_CLASS_RE.search(signal_text)
+    web_target = bool(GAMEDEV_WEB_TARGET_RE.search(signal_text)) and (
+        not GAMEDEV_GUI_CLASS_RE.search(signal_text) or bool(GAMEDEV_WEB_DELIVERABLE_RE.search(signal_text))
+    )
     soft_target = bool(GAMEDEV_SOFT_TARGET_RE.search(signal_text) and GAMEDEV_EXTERNAL_RE.search(signal_text))
     if GAMEDEV_SHADOW_HARD_RE.search(signal_text) or web_target or soft_target:
         return {**base, "status": "shadow_owned",

@@ -159,7 +159,7 @@ copy does not update itself). If `GLOBAL.md` changed, paste it into your profile
 
 ## Companion: GameDev skills for Roblox
 
-Roblox game development has its own skill set in a separate repository, [RidhuanDEV/roblox-skills](https://github.com/RidhuanDEV/roblox-skills), so you can install either one or both. With both installed, the Shadow router recognises Roblox game work (Luau, Roblox Studio, RemoteEvent, DataStore and similar) and hands it to `gamedev-router`; web dashboards, git, CI and documents for your game stay with Shadow. Without GameDev, the router reports `family_handoff.status = not_installed` and does not apply web UI rules to Roblox GUI.
+Roblox game development has its own skill set in a separate repository, [RidhuanDEV/roblox-skills](https://github.com/RidhuanDEV/roblox-skills), so you can install either package or both. The Shadow router hands off to `gamedev-router` when it recognises a Roblox-specific API, Luau, or a shared API name with game context. A Roblox topic mention can put GameDev on the shortlist for the model to select. Web dashboards, Git, CI and repository documentation stay with Shadow. If GameDev is absent and the request would otherwise hand off, the router reports `family_handoff.status = not_installed`.
 
 ## Configure for your environment
 

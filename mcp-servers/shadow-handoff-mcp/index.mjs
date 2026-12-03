@@ -218,6 +218,15 @@ const TOOLS = [
   },
 ]
 
+function existingRealPath(value) {
+  if (typeof value !== 'string' || !value) return null
+  try {
+    return fs.realpathSync(value)
+  } catch {
+    return null
+  }
+}
+
 function resolveCanonicalProjectRoot(projectPath) {
   const abs = path.resolve(projectPath)
   try {
@@ -897,27 +906,24 @@ function handleLoadHandoff(args = {}) {
     const resolvedProjectPath = resolveCanonicalProjectRoot(args.projectPath)
     const slug = projectSlugFromPath(resolvedProjectPath)
     const projectDir = path.join(getHandoffRoot(), 'projects', slug)
+    const cleanId = args.handoffId ? args.handoffId.replace(/\.md$/, '') : null
 
-    if (args.handoffId) {
-      const cleanId = args.handoffId.replace(/\.md$/, '')
-      const histFile = path.join(projectDir, 'history', `${cleanId}.md`)
-      if (!fs.existsSync(histFile)) {
-        throw new Error(`Handoff snapshot ${cleanId} not found for ${resolvedProjectPath}`)
+    function readProjectSnapshot(latestMdPath, matchedBy) {
+      if (cleanId !== null) {
+        const histFile = path.join(path.dirname(latestMdPath), 'history', `${cleanId}.md`)
+        if (!fs.existsSync(histFile)) return null
+        return {
+          status: 'loaded_exact_history',
+          matchedBy,
+          projectPath: resolvedProjectPath,
+          handoffId: cleanId,
+          markdown: fs.readFileSync(histFile, 'utf8'),
+        }
       }
-      return {
-        status: 'loaded_exact_history',
-        matchedBy: 'exact_git_root_or_path',
-        projectPath: resolvedProjectPath,
-        handoffId: cleanId,
-        markdown: fs.readFileSync(histFile, 'utf8'),
-      }
-    }
-
-    const latestMdPath = path.join(projectDir, 'latest.md')
-    if (fs.existsSync(latestMdPath)) {
+      if (!fs.existsSync(latestMdPath)) return null
       return {
         status: 'loaded',
-        matchedBy: 'exact_git_root_or_path',
+        matchedBy,
         projectPath: resolvedProjectPath,
         latestMdPath,
         ...readVerificationState(latestMdPath, resolvedProjectPath),
@@ -925,22 +931,37 @@ function handleLoadHandoff(args = {}) {
       }
     }
 
-    // Smart Parent / Subfolder fallback via index.json (e.g. saved in Monorepo root, opened in /backend)
+    const exactSnapshot = readProjectSnapshot(path.join(projectDir, 'latest.md'), 'exact_git_root_or_path')
+    if (exactSnapshot) return exactSnapshot
+
+    // A project moved behind a junction keeps its saved history under the original path.
     if (fs.existsSync(indexPath)) {
       try {
         const indexData = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
-        const reqLower = resolvedProjectPath.toLowerCase()
-        const parentOrChildMatch = Object.values(indexData.projects || {})
-          .filter((p) => {
-            const pLower = String(p.projectPath || '').toLowerCase()
-            return (
-              reqLower.startsWith(pLower + path.sep) ||
-              pLower.startsWith(reqLower + path.sep)
-            )
-          })
-          .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0]
+        const projects = Object.values(indexData.projects || {}).sort((a, b) =>
+          String(b.updatedAt).localeCompare(String(a.updatedAt)),
+        )
+        const realProjectPath = existingRealPath(resolvedProjectPath)
+        if (realProjectPath) {
+          for (const previousProject of projects) {
+            if (existingRealPath(previousProject.projectPath) !== realProjectPath) continue
+            if (typeof previousProject.latestMdPath !== 'string') continue
+            const previousSnapshot = readProjectSnapshot(previousProject.latestMdPath, 'same_real_project_path')
+            if (previousSnapshot) return previousSnapshot
+          }
+        }
 
-        if (parentOrChildMatch && fs.existsSync(parentOrChildMatch.latestMdPath)) {
+        // Monorepo fallback (e.g. a handoff saved in the root and opened from /backend).
+        const reqLower = resolvedProjectPath.toLowerCase()
+        const parentOrChildMatch = projects.find((p) => {
+          const pLower = String(p.projectPath || '').toLowerCase()
+          return (
+            reqLower.startsWith(pLower + path.sep) ||
+            pLower.startsWith(reqLower + path.sep)
+          )
+        })
+
+        if (cleanId === null && parentOrChildMatch && fs.existsSync(parentOrChildMatch.latestMdPath)) {
           return {
             status: 'loaded',
             matchedBy: 'parent_or_subfolder_match',
@@ -952,6 +973,10 @@ function handleLoadHandoff(args = {}) {
           }
         }
       } catch {}
+    }
+
+    if (cleanId !== null) {
+      throw new Error(`Handoff snapshot ${cleanId} not found for ${resolvedProjectPath}`)
     }
 
     // Fallback: check if project has .handoff/HANDOFF.md locally
@@ -1056,9 +1081,8 @@ export {
   getHandoffRoot,
 }
 
-const isMainModule =
-  Boolean(process.argv[1]) &&
-  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+const entryPath = existingRealPath(process.argv[1])
+const isMainModule = entryPath !== null && entryPath === existingRealPath(fileURLToPath(import.meta.url))
 
 if (isMainModule) {
   const rl = readline.createInterface({

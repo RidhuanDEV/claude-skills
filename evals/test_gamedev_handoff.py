@@ -4,7 +4,7 @@ GameDev lives in https://github.com/RidhuanDEV/roblox-skills; probes follow its 
 (docs/GAMEDEV-MASTER-PLAN.md, Revisi 1.1/1.2 and RT01-RT04). When both repos are installed, their skills share
 one skill folder, so the router sees gamedev-router.
 
-Stage one is deterministic. A Roblox API name, Luau or Roblox tooling is unambiguous: "handoff". The words
+Stage one can hand off on Roblox-specific APIs, Luau or Roblox tooling. Shared identifiers need game context. The words
 Roblox/Robux or a genre only name the topic, which players, parents and developers share: "candidate", and the
 model decides with --select-owner. Three independent adversarial passes (72, 56 and 60 probes) showed that a
 keyword list cannot separate a parent's question from a developer's task, so stage one does not try.
@@ -96,6 +96,54 @@ SHADOW_OWNED = [
 # Arguable either way; documented, not asserted: "fix the type error in my luau party invite app",
 # "Generate a PDF report of DataStoreService usage for the client", "Write the README for our Roblox game repo".
 
+ANCHOR_BOUNDARY = [
+    ("web-source", "Build a web dashboard that mirrors the layout of our Roblox ScreenGui.", "shadow_owned"),
+    ("in-game-link", "Show a website link in our SurfaceGui on the lobby wall.", "handoff"),
+    ("in-game-link-id", "Tambahkan link website di ScreenGui pada lobi game.", "handoff"),
+    ("ci-source", "Run the Roblox RemoteEvent unit checks in GitHub Actions.", "shadow_owned"),
+    ("docs-source", "Write a README documenting DataStoreService usage for this repo.", "shadow_owned"),
+    ("docs-aux", "Read the README and fix why DataStoreService loses player coins.", "handoff"),
+    ("ng-form", "Fix Angular's control.touched state so errors show at the right time.", None),
+    ("ui-form", "Fix the form binding for the .Touched field in our accounting app.", None),
+    ("generic-instance", "Fix the Instance.new factory in our Python test fixtures.", None),
+    ("generic-http", "Refactor our HttpService class in NestJS to add retries.", None),
+    ("generic-external-receipt", "Update the ProcessReceipt method in our accounting app.", None),
+    ("generic-event", "Rename the RemoteEvent component in our React calendar.", None),
+    ("remote-callback", "RemoteEvent fires twice when the player respawns.", "handoff"),
+    ("remote-explicit", "Fix the server validation of this Roblox RemoteEvent.", "handoff"),
+    ("generic-baseplate", "Estimate material for a steel baseplate.", None),
+    ("game-baseplate", "Roblox: Fix a part that falls through the baseplate.", "handoff"),
+    ("generic-directive", "Check our SQL migration parser for comments that start with --!strict.", None),
+    ("luau-directive", "Tambahkan --!strict dan perbaiki type error di module ini.", "handoff"),
+    ("code-format", "Compare the spelling of RemoteEvent and its plural in this newsletter.", None),
+    ("embedded", "ComponentScreenGui is a class in a docs example.", None),
+    ("quoted-log", "Debug this TypeScript warning:\n```text\nRemoteEvent failed\n```\nIt's emitted by our calendar server.", None),
+    ("trivial-anchor", "What is a RemoteEvent?", None),
+    ("game-touch", "My part.Touched callback fires before the player spawns in Roblox.", "handoff"),
+    ("http-positive", "HttpService:PostAsync to my webhook fails.", "handoff"),
+    ("instance-positive", "Instance.new('Part') doesn't render on the server.", "handoff"),
+    ("lua-party", "Write the guest list for a Hawaiian luau, with a dress code.", None),
+    ("handoff-to-engine", "Port the Roblox RemoteEvent-based lobby to Unity.", "clarify_engine"),
+    ("other-engine", "In Unity C#, fix our project's RemoteEvent class used by the editor.", None),
+    ("pasted-only", "```text\nHttpService health\n```\nSummarize the status of our backend.", None),
+    ("negated", "Do not use RemoteEvent; update the CSS layout of the homepage.", None),
+    ("negated-only-id", "Jangan gunakan Roblox RemoteEvent, rapikan halaman web laporan.", None),
+    ("negation-retains-positive", "Don't use RemoteEvent; fix DataStoreService when players rejoin.", "handoff"),
+    ("negation-dots", "Don't call Instance.new('Part'). Fix the CSS layout for our site.", None),
+    ("negation-but", "Do not use RemoteEvent but repair DataStoreService persistence.", "handoff"),
+    ("actual-external-with-link", "Build a web dashboard for Roblox, including a website link in a ScreenGui.", "shadow_owned"),
+    ("inside-link", "Create a website link in a SurfaceGui.", "handoff"),
+    ("ambiguous-route", "Roblox game on iPad keeps crashing.", "candidate"),
+    ("other-engine-with-words", "Unity C# RemoteEvent fires twice when the player respawns.", None),
+    ("roblox-context", "Debug a RemoteFunction in our Roblox place.", "handoff"),
+    ("instance-in-wiki", "Fix the case spelling of Instance.new in the internal wiki.", None),
+    ("runservice-qualified", "Fix the RunService.Heartbeat callback.", "handoff"),
+    ("runservice-weak", "RunService is a Java job runner here. Add a metric.", None),
+    ("readme-preserve", "Read the README before diagnosing DataStoreService save errors.", "handoff"),
+    ("type-errors-before-directive", "Fix type errors by adding --!strict to the module.", "handoff"),
+    ("directive-in-parser-fixture", "Fix type errors in our SQL parser when its fixture contains --!strict.", None),
+]
+
 
 def status(prompt: str, known: set[str], explicit: list[str] | None = None) -> str | None:
     result = skill_router.gamedev_handoff(prompt, known, explicit or [])
@@ -168,6 +216,21 @@ class RoutePromptIntegrationTests(unittest.TestCase):
         self.assertEqual(decision["primary_skill"], skill_router.GAMEDEV_ENTRYPOINT)
         self.assertEqual(decision["family_handoff"]["status"], "handoff")
         self.assertEqual(decision["supporting_skills"], [])
+
+    def test_f3_api_anchor_boundary(self) -> None:
+        original = self.with_gamedev()
+        try:
+            for name, prompt, expected in ANCHOR_BOUNDARY:
+                with self.subTest(case=name):
+                    decision = skill_router.route_prompt(prompt)["routing_decision"]
+                    handoff = decision["family_handoff"]
+                    self.assertEqual(handoff["status"] if handoff else None, expected)
+                    if expected == "handoff":
+                        self.assertEqual(decision["primary_skill"], skill_router.GAMEDEV_ENTRYPOINT)
+                    else:
+                        self.assertNotEqual(decision["primary_skill"], skill_router.GAMEDEV_ENTRYPOINT)
+        finally:
+            skill_router.get_known_skill_names = original
 
     def test_candidate_joins_the_shortlist_and_the_model_decides(self) -> None:
         prompt = "Build a login screen for my Roblox game"
