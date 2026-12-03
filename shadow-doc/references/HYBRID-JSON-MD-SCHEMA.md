@@ -130,7 +130,7 @@ python "<repo>\shadow-doc\scripts\doc_scaffold.py" migrate-v1 --in legacy.json -
 1. **Explicit UTF-8 Everywhere on Windows**:
    - Every file read/write in Python specifies `encoding="utf-8"`.
 2. **Word (`.docx`) Pagination & Typography**:
-   - Supports `corporate` (`Calibri` 11pt) and `institutional` (`Times New Roman` 12pt) profiles, A4 portrait or landscape (`RTM`), running headers/footers, native Word TOC field (`TOC \o "1-3"`), repeating table headers (`w:tblHeader`), non-splitting rows (`w:cantSplit`), and heading attachment (`keep_with_next = True`).
+   - Supports `corporate` (`Calibri` 11pt) and `institutional` (`Times New Roman` 12pt) profiles, A4 portrait or landscape (`RTM`), running headers/footers, native Word TOC field (`TOC \o "1-3"`), repeating table headers (`w:tblHeader`), non-splitting rows (`w:cantSplit`), and heading attachment (`keep_with_next = True`). The `institutional` profile uses an Indonesian government report layout (cover, identity table, lists of contents, figures and tables, Indonesian captions) controlled by `rendering_hints`: `cover_title`, `cover_lines`, `identity`, `asset_root`, `show_governance`. A document with its own `identity` controls its front matter; others keep status, classification, revision history and approvals.
 3. **Excel (`.xlsx`) Register Standards**:
    - Generates 4 standardized worksheets: `README_Metadata`, `Register_Data` (frozen header row `A2`, auto-filter, status dropdown validation), `Traceability_Links`, and `Data_Dictionary`.
 4. **PDF (`.pdf`) Standards**:

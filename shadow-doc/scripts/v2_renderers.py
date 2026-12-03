@@ -22,7 +22,7 @@ import zipfile
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from doc_orchestrator import atomic_write_text
 from v2_core import compute_file_sha256, scan_and_redact_secrets
@@ -490,6 +490,391 @@ def render_v2_to_markdown(doc: Dict[str, Any], out_path: Path) -> Path:
 # ============================================================================
 # 2. WORD DOCX RENDERER (.docx)
 # ============================================================================
+_INST_FONT = "Times New Roman"
+_INST_MONO = "Consolas"
+_INST_IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".bmp")
+_INST_INLINE = re.compile(r"(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\n)")
+
+
+def _resolve_figure_image(hints: Dict[str, Any], rel_path: str) -> Optional[Path]:
+    """Resolve a figure image strictly inside rendering_hints.asset_root (default: CWD)."""
+    base = Path(str(hints.get("asset_root") or ".")).resolve()
+    try:
+        candidate = (base / rel_path).resolve()
+    except (OSError, ValueError):
+        return None
+    if base != candidate and base not in candidate.parents:
+        return None
+    if candidate.suffix.lower() not in _INST_IMAGE_SUFFIXES or not candidate.is_file():
+        return None
+    return candidate
+
+
+def _render_docx_institutional(d: Dict[str, Any], out_path: Path) -> Path:
+    """Indonesian government report layout set in Times New Roman.
+
+    rendering_hints: cover_title, cover_lines, identity, asset_root, show_governance. A document that writes its own
+    `identity` table controls its front matter; any other document keeps status, classification, revision history and approvals.
+    """
+    import docx
+    from docx.enum.section import WD_ORIENT, WD_SECTION
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Cm, Pt, RGBColor
+
+    hints: Dict[str, Any] = d.get("rendering_hints") if isinstance(d.get("rendering_hints"), dict) else {}
+    black = RGBColor(0, 0, 0)
+    wdoc = docx.Document()
+    section = wdoc.sections[0]
+    if str(d.get("document_type", "")).upper() == "RTM":
+        section.orientation = WD_ORIENT.LANDSCAPE
+        section.page_width, section.page_height = Cm(29.7), Cm(21.0)
+    else:
+        section.page_width, section.page_height = Cm(21.0), Cm(29.7)
+    section.top_margin = section.bottom_margin = Cm(3.0)
+    section.left_margin = section.right_margin = Cm(3.0)
+    section.header_distance = section.footer_distance = Cm(1.27)
+    text_width_cm = (section.page_width - section.left_margin - section.right_margin) / 360000
+
+    def _set_fonts(rpr: Any, name: str) -> None:
+        rfonts = rpr.find(qn("w:rFonts"))
+        if rfonts is None:
+            rfonts = OxmlElement("w:rFonts")
+            rpr.insert(0, rfonts)
+        for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rfonts.set(qn(attr), name)
+        for attr in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
+            rfonts.attrib.pop(qn(attr), None)
+
+    styles = wdoc.styles
+    normal = styles["Normal"]
+    normal.font.name, normal.font.size = _INST_FONT, Pt(12)
+    _set_fonts(normal.element.get_or_add_rPr(), _INST_FONT)
+    normal.paragraph_format.line_spacing = 1.5
+    normal.paragraph_format.space_before, normal.paragraph_format.space_after = Pt(0), Pt(6)
+    for name, size in (("Heading 1", 14), ("Heading 2", 12), ("Heading 3", 12), ("Title", 14)):
+        st = styles[name]
+        st.font.name, st.font.size, st.font.bold, st.font.italic = _INST_FONT, Pt(size), True, False
+        st.font.color.rgb = black
+        _set_fonts(st.element.get_or_add_rPr(), _INST_FONT)
+        pf = st.paragraph_format
+        pf.space_before, pf.space_after, pf.line_spacing = Pt(12), Pt(6), 1.5
+        pf.keep_with_next = True
+        pf.left_indent = pf.first_line_indent = Cm(0)
+    caption = styles["Caption"]
+    caption.font.name, caption.font.size, caption.font.bold, caption.font.italic = _INST_FONT, Pt(10), False, False
+    caption.font.color.rgb = black
+    _set_fonts(caption.element.get_or_add_rPr(), _INST_FONT)
+    caption.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    caption.paragraph_format.line_spacing = 1.0
+    caption.paragraph_format.space_before, caption.paragraph_format.space_after = Pt(0), Pt(10)
+    for name in ("List Bullet", "List Number"):
+        st = styles[name]
+        st.font.name = _INST_FONT
+        _set_fonts(st.element.get_or_add_rPr(), _INST_FONT)
+        st.paragraph_format.space_after = Pt(2)
+
+    def _field(p: Any, instr: str, placeholder: str = "") -> None:
+        def _run_with(*children: Any) -> None:
+            r = OxmlElement("w:r")
+            for ch in children:
+                r.append(ch)
+            p._p.append(r)
+
+        begin = OxmlElement("w:fldChar")
+        begin.set(qn("w:fldCharType"), "begin")
+        text = OxmlElement("w:instrText")
+        text.set(qn("xml:space"), "preserve")
+        text.text = f" {instr} "
+        sep = OxmlElement("w:fldChar")
+        sep.set(qn("w:fldCharType"), "separate")
+        end = OxmlElement("w:fldChar")
+        end.set(qn("w:fldCharType"), "end")
+        _run_with(begin)
+        _run_with(text)
+        _run_with(sep)
+        if placeholder:
+            p.add_run(placeholder)
+        _run_with(end)
+
+    def _inline(p: Any, text: str, size: Optional[float] = None, bold: bool = False) -> None:
+        for part in _INST_INLINE.split(str(text)):
+            if not part:
+                continue
+            if part == "\n":
+                p.add_run().add_break()
+                continue
+            if part.startswith("`") and part.endswith("`") and len(part) > 1:
+                r = p.add_run(part[1:-1])
+                r.font.name = _INST_MONO
+                _set_fonts(r._r.get_or_add_rPr(), _INST_MONO)
+                r.font.size = Pt((size or 12) - 1.5)
+                r.bold = bold or None
+                continue
+            if part.startswith("**") and part.endswith("**") and len(part) > 3:
+                r = p.add_run(part[2:-2])
+                r.bold = True
+            elif part.startswith("*") and part.endswith("*") and len(part) > 2:
+                r = p.add_run(part[1:-1])
+                r.italic = True
+                r.bold = bold or None
+            else:
+                r = p.add_run(part)
+                r.bold = bold or None
+            if size:
+                r.font.size = Pt(size)
+
+    def _shade(el_pr: Any, fill: str) -> None:
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), fill)
+        el_pr.append(shd)
+
+    seq_counter: Dict[str, int] = {}
+
+    def _caption(kind: str, text: str, above: bool) -> None:
+        seq_counter[kind] = seq_counter.get(kind, 0) + 1
+        p = wdoc.add_paragraph(style="Caption")
+        if above:
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = True
+        p.add_run(f"{kind} ")
+        _field(p, f"SEQ {kind} \\* ARABIC", str(seq_counter[kind]))
+        p.add_run(". ")
+        _inline(p, text, size=10)
+
+    def _restart_numbering(paragraphs: List[Any]) -> None:
+        style_numpr = styles["List Number"].element.pPr.numPr
+        if style_numpr is None or style_numpr.numId is None:
+            return
+        numbering = wdoc.part.numbering_part.numbering_definitions._numbering
+        base_num = numbering.num_having_numId(style_numpr.numId.val)
+        new_num = numbering.add_num(base_num.abstractNumId.val)
+        new_num.add_lvlOverride(ilvl=0).add_startOverride(1)
+        for para in paragraphs:
+            num_pr = para._p.get_or_add_pPr().get_or_add_numPr()
+            num_pr.get_or_add_ilvl().val = 0
+            num_pr.get_or_add_numId().val = new_num.numId
+
+    def _table(headers: List[str], rows: List[List[str]], widths_cm: Optional[List[float]] = None) -> None:
+        tbl = wdoc.add_table(rows=1, cols=len(headers))
+        tbl.style = "Table Grid"
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        all_rows = [headers] + rows
+        for r_idx, vals in enumerate(all_rows):
+            row = tbl.rows[0] if r_idx == 0 else tbl.add_row()
+            tr_pr = row._tr.get_or_add_trPr()
+            if r_idx == 0:
+                tr_pr.append(OxmlElement("w:tblHeader"))
+            tr_pr.append(OxmlElement("w:cantSplit"))
+            for c_idx in range(len(headers)):
+                cell = row.cells[c_idx]
+                p = cell.paragraphs[0]
+                p.paragraph_format.line_spacing = 1.15
+                p.paragraph_format.space_after = Pt(0)
+                if r_idx == 0:
+                    p.paragraph_format.keep_with_next = True
+                    _shade(cell._tc.get_or_add_tcPr(), "D9E2F3")
+                val = vals[c_idx] if c_idx < len(vals) else ""
+                _inline(p, str(val), size=11, bold=(r_idx == 0))
+        if widths_cm and len(widths_cm) == len(headers):
+            tbl.autofit = False
+            for row in tbl.rows:
+                for c_idx, w_cm in enumerate(widths_cm):
+                    row.cells[c_idx].width = Cm(float(w_cm))
+        spacer = wdoc.add_paragraph()
+        spacer.paragraph_format.line_spacing = 1.0
+        spacer.paragraph_format.space_after = Pt(0)
+
+    # Footer page number
+    ftr = section.footer.paragraphs[0]
+    ftr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _field(ftr, "PAGE", "1")
+
+    # Cover block
+    title = str(hints.get("cover_title") or d.get("title") or "Dokumen")
+    tp = wdoc.add_paragraph()
+    tp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    tp.paragraph_format.space_before, tp.paragraph_format.space_after = Pt(24), Pt(12)
+    tr = tp.add_run(title.upper())
+    tr.bold, tr.font.size = True, Pt(14)
+    for line in hints.get("cover_lines") or []:
+        lp = wdoc.add_paragraph()
+        lp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        lp.paragraph_format.space_after = Pt(6)
+        lr = lp.add_run(str(line))
+        lr.bold, lr.font.size = True, Pt(12)
+
+    identity: List[List[str]] = [[str(a), str(b)] for a, b in (hints.get("identity") or [])]
+    governance = bool(hints.get("show_governance", not identity))
+    L = get_labels(d)
+    if governance:
+        identity += [
+            [L["project_id"], str(d.get("project_id", ""))], [L["doc_type"], str(d.get("document_type", ""))],
+            [L["classification"], str(d.get("classification", "INTERNAL"))], [L["status"], str(d.get("status", ""))],
+            [L["owner"], str(d.get("owner") or "[ISI DARI SUMBER PROYEK]")], [L["updated_at"], str(d.get("updated_at", ""))],
+        ]
+    flat = " ".join(v for row in identity for v in row)
+    if str(d.get("document_id", "")) not in flat:
+        identity.append(["ID Dokumen", str(d.get("document_id", ""))])
+    if str(d.get("revision", "")) not in flat:
+        identity.append(["Versi Dokumen", str(d.get("revision", ""))])
+    _table(["Identitas Dokumen", "Keterangan"], identity, [round(text_width_cm * 0.38, 2), round(text_width_cm * 0.62, 2)])
+
+    def _front_heading(label: str) -> None:
+        hp = wdoc.add_paragraph()
+        hp.paragraph_format.space_before, hp.paragraph_format.space_after = Pt(12), Pt(6)
+        hp.paragraph_format.keep_with_next = True
+        hr = hp.add_run(label)
+        hr.bold, hr.font.size = True, Pt(12)
+
+    if governance and d.get("history"):
+        _front_heading(L["rev_history"].upper())
+        _table([L["version"], L["date"], L["author"], L["summary"]], [
+            [str(h.get("revision", "")), str(h.get("changed_at", "")), str(h.get("changed_by") or "-"), str(h.get("reason", ""))]
+            for h in d.get("history", [])
+        ])
+    if governance and d.get("signoff_record"):
+        _front_heading(L["approvals"].upper())
+        _table([L["role"], L["name"], L["decision"], L["signed_at"]], [
+            [str(s.get("role", "")), str(s.get("identity") or "[MENUNGGU PERSETUJUAN]"), str(s.get("decision", "")),
+             f"{s.get('timestamp') or '-'} ({s.get('evidence_ref') or '-'})"]
+            for s in d.get("signoff_record", [])
+        ])
+
+    blocks = d.get("blocks", [])
+    has_fig = any(b.get("kind") == "figure" for b in blocks)
+    has_tbl = any(b.get("kind") == "table" and (b.get("table_data") or {}).get("caption") for b in blocks)
+    for label, instr, wanted in (
+        ("DAFTAR ISI", 'TOC \\o "1-3" \\h \\z \\u', True),
+        ("DAFTAR GAMBAR", 'TOC \\h \\z \\c "Gambar"', has_fig),
+        ("DAFTAR TABEL", 'TOC \\h \\z \\c "Tabel"', has_tbl),
+    ):
+        if not wanted:
+            continue
+        _front_heading(label)
+        _field(wdoc.add_paragraph(), instr, "(tekan F9 untuk memperbarui)")
+    wdoc.add_page_break()
+
+    for b in blocks:
+        kind = b.get("kind", "paragraph")
+        bid = str(b.get("id", ""))
+        b_hints = b.get("rendering_hints") if isinstance(b.get("rendering_hints"), dict) else {}
+        if kind == "heading":
+            lvl = max(1, min(int(b.get("level") or 2) - 1, 3))
+            wdoc.add_heading(str(b.get("title") or bid), level=lvl)
+        elif kind == "paragraph":
+            p = wdoc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            _inline(p, str(b.get("body") or ""))
+        elif kind == "list":
+            items = b.get("list_items") or str(b.get("body", "")).splitlines()
+            style_nm = "List Number" if b.get("ordered") else "List Bullet"
+            paras = []
+            for it in items:
+                p = wdoc.add_paragraph(style=style_nm)
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                _inline(p, str(it))
+                paras.append(p)
+            if b.get("ordered") and paras:
+                _restart_numbering(paras)
+        elif kind == "table" and isinstance(b.get("table_data"), dict):
+            td = b["table_data"]
+            cols = [str(c) for c in td.get("columns", td.get("headers", []))]
+            if not cols:
+                continue
+            if td.get("caption"):
+                _caption("Tabel", str(td["caption"]), above=True)
+            widths = b_hints.get("column_widths_cm")
+            _table(cols, [[str(c) for c in r] for r in td.get("rows", [])], widths if isinstance(widths, list) else None)
+        elif kind == "figure":
+            fd = b.get("figure_data") or {}
+            cap = str(fd.get("caption") or b.get("title") or bid)
+            img = _resolve_figure_image(hints, str(fd.get("path"))) if fd.get("path") else None
+            landscape = img is not None and str(b_hints.get("orientation", "")).lower() == "landscape"
+            if landscape:
+                land = wdoc.add_section(WD_SECTION.NEW_PAGE)
+                land.orientation = WD_ORIENT.LANDSCAPE
+                land.page_width, land.page_height = Cm(29.7), Cm(21.0)
+            if img is not None:
+                from PIL import Image as _PILImage
+
+                with _PILImage.open(img) as im:
+                    px_w, px_h = im.size
+                if landscape:
+                    max_w = min(float(b_hints.get("max_width_cm") or 23.7), 23.7)
+                    max_h = min(float(b_hints.get("max_height_cm") or 13.0), 13.0)
+                else:
+                    max_w = min(float(b_hints.get("max_width_cm") or 14.0), text_width_cm)
+                    max_h = float(b_hints.get("max_height_cm") or 12.0)
+                w_cm = max_w
+                h_cm = w_cm * px_h / px_w
+                if h_cm > max_h:
+                    h_cm = max_h
+                    w_cm = h_cm * px_w / px_h
+                p = wdoc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(10), Pt(4)
+                p.paragraph_format.line_spacing = 1.0
+                p.paragraph_format.keep_with_next = True
+                p.add_run().add_picture(str(img), width=Cm(w_cm))
+            else:
+                raw_src = str(fd.get("mermaid") or fd.get("dbml") or "")
+                p = wdoc.add_paragraph()
+                p.paragraph_format.keep_with_next = True
+                if raw_src:
+                    r = p.add_run(raw_src)
+                    r.font.name, r.font.size = _INST_MONO, Pt(9.5)
+                else:
+                    p.add_run(f"[GAMBAR TIDAK DITEMUKAN: {fd.get('path') or bid}]").bold = True
+            _caption("Gambar", cap, above=False)
+            if landscape:
+                back = wdoc.add_section(WD_SECTION.NEW_PAGE)
+                back.orientation = WD_ORIENT.PORTRAIT
+                back.page_width, back.page_height = Cm(21.0), Cm(29.7)
+        elif kind in ("code", "opaque"):
+            p = wdoc.add_paragraph()
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.keep_together = True
+            _shade(p._p.get_or_add_pPr(), "F2F4F7")
+            r = p.add_run(str(b.get("body", "")))
+            r.font.name, r.font.size = _INST_MONO, Pt(10)
+            _set_fonts(r._r.get_or_add_rPr(), _INST_MONO)
+        elif kind == "appendix":
+            wdoc.add_heading(str(b.get("title") or bid), level=1)
+            if b.get("body"):
+                p = wdoc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                _inline(p, str(b.get("body")))
+        elif kind == "finding":
+            fnd = b.get("finding_data") or {}
+            wdoc.add_heading(f"{b.get('title') or bid} ({fnd.get('severity', 'INFO')})", level=2)
+            _table(["Aspek", "Uraian"], [[lbl, str(fnd.get(k))] for lbl, k in (
+                ("Kriteria", "criteria"), ("Kondisi", "condition"), ("Penyebab", "cause"),
+                ("Dampak", "effect"), ("Rekomendasi", "recommendation"), ("Bukti", "evidence_ref"),
+            ) if fnd.get(k)])
+        elif kind == "decision-matrix":
+            dd = b.get("decision_data") or {}
+            wdoc.add_heading(str(b.get("title") or bid), level=2)
+            opts = dd.get("options", [])
+            if opts:
+                _table(["Opsi", "Judul", "Status"],
+                       [[str(o.get("id", "")), str(o.get("title", "")), str(o.get("status", ""))] for o in opts])
+            if dd.get("selectedOption"):
+                _inline(wdoc.add_paragraph(), f"Pilihan: {dd.get('selectedOption')} | Disetujui oleh: {dd.get('approvedBy') or '-'} | Tanggal: {dd.get('approvedAt') or '-'}")
+
+    wdoc.core_properties.title = str(d.get("title", "Dokumen"))
+    wdoc.core_properties.author = str(d.get("owner") or "")
+    wdoc.core_properties.subject = f"{d.get('project_id')} | {d.get('document_id')} | {d.get('revision')}"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    wdoc.save(str(out_path))
+    return out_path
+
+
 def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
     import docx
     from docx.enum.section import WD_ORIENT
@@ -497,11 +882,13 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
-    from docx.shared import Mm, Pt, RGBColor
+    from docx.shared import Cm, Mm, Pt, RGBColor
 
     d = prepare_redacted_doc(doc)
     L = get_labels(d)
     profile = str(d.get("style_profile", "corporate"))
+    if profile == "institutional":
+        return _render_docx_institutional(d, out_path)
     font_name = "Times New Roman" if profile == "institutional" else "Calibri"
     base_pt = 12 if profile == "institutional" else 11
 
@@ -584,7 +971,21 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
         r.font.name = font_name
         r.font.color.rgb = RGBColor(15, 23, 42)
 
-    def _add_table(headers: List[str], rows: List[List[str]]) -> None:
+    def _restart_numbering(paragraphs: List[Any]) -> None:
+        """Give an ordered list its own w:num so numbering restarts at 1 for each list block."""
+        style_numpr = wdoc.styles["List Number"].element.pPr.numPr
+        if style_numpr is None or style_numpr.numId is None:
+            return
+        numbering = wdoc.part.numbering_part.numbering_definitions._numbering
+        base_num = numbering.num_having_numId(style_numpr.numId.val)
+        new_num = numbering.add_num(base_num.abstractNumId.val)
+        new_num.add_lvlOverride(ilvl=0).add_startOverride(1)
+        for para in paragraphs:
+            num_pr = para._p.get_or_add_pPr().get_or_add_numPr()
+            num_pr.get_or_add_ilvl().val = 0
+            num_pr.get_or_add_numId().val = new_num.numId
+
+    def _add_table(headers: List[str], rows: List[List[str]], widths_cm: Optional[List[float]] = None) -> None:
         if not headers:
             return
         tbl = wdoc.add_table(rows=1, cols=len(headers))
@@ -597,6 +998,7 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
             c.text = str(h_txt)
             _set_cell_bg(c, "1E293B")
             for p in c.paragraphs:
+                p.paragraph_format.keep_with_next = True
                 for r in p.runs:
                     r.font.bold = True
                     r.font.name = font_name
@@ -616,6 +1018,11 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
                     for r in p.runs:
                         r.font.name = font_name
                         r.font.size = Pt(base_pt - 1)
+        if widths_cm and len(widths_cm) == len(headers):
+            tbl.autofit = False
+            for row in tbl.rows:
+                for c_idx, w_cm in enumerate(widths_cm):
+                    row.cells[c_idx].width = Cm(float(w_cm))
         wdoc.add_paragraph("")
 
     # Document Control Metadata
@@ -698,12 +1105,15 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
                 cp.paragraph_format.keep_with_next = True
                 for r in cp.runs:
                     r.font.bold = True
-            _add_table(cols, rows)
+            hints = b.get("rendering_hints") or {}
+            widths = hints.get("column_widths_cm") if isinstance(hints, dict) else None
+            _add_table(cols, rows, widths if isinstance(widths, list) else None)
         elif kind == "list":
             items = b.get("list_items") or str(b.get("body", "")).splitlines()
             style_nm = "List Number" if b.get("ordered") else "List Bullet"
-            for it in items:
-                wdoc.add_paragraph(str(it), style=style_nm)
+            list_paras = [wdoc.add_paragraph(str(it), style=style_nm) for it in items]
+            if b.get("ordered") and list_paras:
+                _restart_numbering(list_paras)
         elif kind == "finding":
             fnd = b.get("finding_data") or {}
             hf = wdoc.add_heading(f"[{bid}] {b.get('title') or bid} ({fnd.get('severity', 'INFO')})", level=2)
@@ -746,6 +1156,12 @@ def render_v2_to_docx(doc: Dict[str, Any], out_path: Path) -> Path:
                 r.font.size = Pt(9.5)
         elif kind in ("code", "opaque"):
             p = wdoc.add_paragraph()
+            p.paragraph_format.keep_together = True
+            p_shd = OxmlElement("w:shd")
+            p_shd.set(qn("w:val"), "clear")
+            p_shd.set(qn("w:color"), "auto")
+            p_shd.set(qn("w:fill"), "F2F4F7")
+            p.paragraph_format.element.get_or_add_pPr().append(p_shd)
             r = p.add_run(str(b.get("body", "")))
             r.font.name = "Consolas"
             r.font.size = Pt(9.5)
