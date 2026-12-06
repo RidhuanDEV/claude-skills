@@ -24,6 +24,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shadow_input import run_checked_cli, strict_bool
+from owner_model import MINIMUM_SCORE, UI_BUILD_MINIMUM_SCORE, choose as choose_owner
 from skill_retrieval import (
     Candidate, body_index, read_description, request_clauses, retrieve, retrieve_body, skill_index,
 )
@@ -1034,6 +1035,9 @@ def shadow_indexed_skills(known_skills: set[str]) -> tuple[str, ...]:
     return tuple(sorted(skill for skill in known_skills if not skill.startswith("gamedev-")))
 
 
+GAMEDEV_NAME_RE = re.compile(r"(?<![\w.@-])[/$]?gamedev-(?:router|design|art-assets|feel|qa-liveops|roblox-eng|security|ui-ux)(?![\w-])")
+
+
 def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: list[str]) -> dict[str, str] | None:
     """Classify a prompt for the GameDev family. Returns None when it does not concern Roblox at all."""
     signal_text = GAMEDEV_NEGATED_USAGE_RE.sub(" ", signal_text)
@@ -1053,6 +1057,9 @@ def gamedev_handoff(signal_text: str, known_skills: set[str], explicit_skills: l
         and not GAMEDEV_THEORY_RE.search(signal_text)
         and not (GAMEDEV_OFFICE_RE.search(signal_text) and not GAMEDEV_EXPLICIT_GAME_RE.search(signal_text))
     )
+    named = next((match for match in GAMEDEV_NAME_RE.finditer(signal_text.lower())
+                  if not NAME_NEGATION.search(signal_text.lower()[:match.start()])), None)
+    definitive = definitive or named is not None
     if not (definitive or platform or genre):
         return None
     if not (definitive or platform) and other_engine:
@@ -1129,6 +1136,31 @@ def get_known_skill_names(repo_root: Path = REPO_ROOT) -> set[str]:
         for p in repo_root.iterdir()
         if p.is_dir() and not p.name.startswith(".") and p.name not in SKIP_ROOT_DIRS and (p / "SKILL.md").is_file()
     }
+
+
+NAME_CUE = r"(?:skill|skills|pakai|pakailah|gunakan|use|using|via|run|jalankan|load|muat|panggil|invoke|dengan|with)"
+NAME_NEGATION = re.compile(
+    r"\b(?:jangan|tanpa|bukan|tidak|tak|kecuali|without|not|no|never|except|dont|don't|do not|avoid|skip)\b(?:[^\w,.;:!?]+\w+){0,3}[^\w,.;:!?]*$",
+    re.IGNORECASE,
+)
+
+
+def _named_skills(text: str, known_skills: set[str]) -> list[str]:
+    """Skill names written without `/`: hyphenated names anywhere, one-word names only next to a cue such as
+    "skill" or "pakai". A name after a negation ("jangan pakai shadow-perf") is never a request."""
+    found: list[tuple[int, str]] = []
+    lowered = text.lower()
+    for skill in known_skills:
+        name = re.escape(skill)
+        pattern = (
+            rf"(?<![\w/$.@-]){name}(?![\w-]|\.\w)" if "-" in skill
+            else rf"(?:\b{NAME_CUE}\W+(?:the\W+|skill\W+)?{name}(?![\w-])|(?<![\w/$.-]){name}\W+skills?\b)"
+        )
+        for match in re.finditer(pattern, lowered):
+            if not NAME_NEGATION.search(lowered[:match.start()]):
+                found.append((match.start(), skill))
+                break
+    return [skill for _, skill in sorted(found)]
 
 
 def _strip_non_authoritative_signals(prompt: str) -> str:
@@ -1447,7 +1479,9 @@ def route_prompt(
     known_skills = get_known_skill_names()
 
     mentions = re.findall(r"(?<![\w/.:])[/\$]([a-z][a-z0-9-]+)(?![\w/-])", signal_text.lower())
-    explicit_skills = [skill for skill in mentions if skill in known_skills]
+    explicit_skills = list(dict.fromkeys(
+        [skill for skill in mentions if skill in known_skills] + _named_skills(signal_text, known_skills)
+    ))
     unquoted = QUOTED_LOG_RE.sub(" ", stripped)
     is_code_review = bool(CODE_REVIEW_RE.search(signal_text) or READ_ONLY_SCOPE_RE.search(unquoted))
     is_load_test_denied = bool(LOAD_TEST_DENIAL_RE.search(unquoted))
@@ -1640,6 +1674,33 @@ def route_prompt(
         and GAMEDEV_ENTRYPOINT in known_skills and GAMEDEV_ENTRYPOINT not in owner_candidates
     ):
         owner_candidates = [GAMEDEV_ENTRYPOINT, *owner_candidates]
+    used_examples = False
+    if not (
+        owner_fixed or artifact_audit_owners or is_trivial or active_outage or is_code_review or directed_owner or mixed_copy_and_comments
+        or family_handoff is not None
+    ):
+        # Example evidence orders the owners that the rules above still allow; it grants nothing.
+        blocked = matched_negative_rules | blocked_by_scope | {entry["skill"] for entry in excluded_records}
+        # A general UI build keeps the orchestrator plus UI filters unless the evidence is strong.
+        example_owner = choose_owner(
+            signal_text, owner_candidates, blocked, matched_ordered[0] if matched_ordered else None,
+            current_is_rule=bool(matched_ordered) and not used_retrieval,
+            minimum=UI_BUILD_MINIMUM_SCORE if always_on_ui and not matched_ordered else MINIMUM_SCORE,
+        )
+        if example_owner == ORCHESTRATOR and not matched_ordered:
+            example_owner = None
+        if example_owner is not None and example_owner in known_skills and matched_ordered[:1] != [example_owner]:
+            if used_retrieval and matched_ordered:
+                matched_ordered.pop(0)
+            if example_owner in matched_ordered:
+                matched_ordered.remove(example_owner)
+            matched_ordered.insert(0, example_owner)
+            if example_owner not in matched_task:
+                matched_task.insert(0, example_owner)
+            if example_owner in matched_risk:
+                matched_risk.remove(example_owner)
+            owner_candidates = list(dict.fromkeys([example_owner, *owner_candidates]))
+            used_retrieval, used_examples = False, True
     selection_status = "not_requested"
     if selected_owner is not None:
         if selected_owner == NO_OWNER and not selected_skills:
@@ -1827,6 +1888,8 @@ def route_prompt(
 
     if not (is_trivial or matched_ordered):
         routing_signal = "Layer 1 fallback without a confident specialist."
+    elif used_examples and not model_selected:
+        routing_signal = f"Primary owner `{primary_skill}` selected from labelled example evidence"
     elif used_retrieval:
         routing_signal = f"Primary owner `{primary_skill}` selected from lexical candidates"
     else:
@@ -1868,7 +1931,7 @@ def route_prompt(
         "artifact_audit" if artifact_audit_owners else "explicit" if primary_skill in explicit_skills
         else "model_selected" if selection_status in {"accepted", "accepted_outside_shortlist"}
         and primary_skill == selected_owner
-        else "retrieval" if used_retrieval else "rule" if matched_ordered else "fallback"
+        else "examples" if used_examples else "retrieval" if used_retrieval else "rule" if matched_ordered else "fallback"
     )
     decision_record = {
         "primary_source": primary_source,

@@ -24,6 +24,8 @@ Auto-detected from `.env` / DSN: **PostgreSQL** (Supabase/Neon/TimescaleDB/Cockr
 ## 3. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, read-only SQL analysis) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-db/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-db/scripts/sql_migration_safety_verifier.py" --self-test
 python "shadow-db/scripts/sql_migration_safety_verifier.py" --check-ddl path/to/migration.sql

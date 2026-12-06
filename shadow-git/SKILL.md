@@ -40,6 +40,8 @@ Load ONLY the 1–2 modular playbooks needed for the active Git collaboration su
 | *"Sync branch A dan B dengan main terbaru"* | `--repo <path> sync-from-main --branch <branch-A> --main main --strategy merge` *(add `--approve` to execute)* |
 | *"Bersihkan worktree yang sudah selesai"* | `--repo <path> safe-cleanup --branch <branch-C> --target main --release-agent-lock` *(add `--approve` to execute)* |
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-git/scripts/..."`, and keep data paths relative to the project.
+
 ---
 
 ## 2. Core Non-Negotiable Collaboration Invariants

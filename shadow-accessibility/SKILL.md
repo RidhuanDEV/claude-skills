@@ -36,6 +36,8 @@ Load ONLY the 1–2 modular playbooks needed for the active accessibility subtas
 
 ## 2. Deterministic Accessibility HTML & Contrast Verification
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-accessibility/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-accessibility/scripts/a11y_html_verifier.py --self-test
 python shadow-accessibility/scripts/a11y_html_verifier.py --check-html path/to/page.html

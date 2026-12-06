@@ -22,8 +22,10 @@ BY_ID = {fact.id: fact for fact in FACTS}
 # fact id -> (lines that must be flagged as stale, lines that must not be flagged)
 PROBES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "OWASP-LLM-TOP10": (
-        ("OWASP Top 10 for LLM Applications 2025 - LLM01", "red-teaming per OWASP LLM 2025", "OWASP Top 10 for LLM 2025 / NIST"),
+        ("OWASP Top 10 for LLM Applications 2025 - LLM01", "red-teaming per OWASP LLM 2025", "OWASP Top 10 for LLM 2025 / NIST",
+         "cap output (`OWASP LLM10:2025`)", "LLM01:2025 Prompt Injection"),
         ("OWASP Top 10 for LLM Applications 2026: LLM03 Excessive Agency", "LLM06 (2025 numbering) maps to LLM03 in 2026",
+         "LLM06:2026 Unbounded Consumption", "LLM10:2025 is superseded by LLM06:2026", "ALLM10:20250", "A10:2025", "LLM10 2026",
          "OWASP LLM 2025 edition (superseded by 2026)", "NIST AI 600-1 (2024)", "OWASP Top 10:2025 A03"),
     ),
     "DMARC-RFC": (

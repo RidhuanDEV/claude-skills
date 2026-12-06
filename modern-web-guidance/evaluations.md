@@ -14,5 +14,5 @@ Use these offline evaluation scenarios to grade whether `modern-web-guidance` ch
 ## Verification Command
 
 ```powershell
-python evals/validate_skill_evaluations.py --skill modern-web-guidance
+python evals/validate_skill_evaluations.py
 ```

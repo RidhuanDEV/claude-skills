@@ -45,6 +45,8 @@ Verify strict directional dependencies and architectural fitness checks:
 
 ### 6. Architecture & Convention Drift Gate (Brownfield Codebase Intelligence)
 For brownfield codebases, run the unified deterministic quality, drift & Docker leak gate before completing the task:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-quality/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-quality/scripts/shadow_gate.py" --repo . --check-docker-leaks
 # For a job with a trusted provisioning ledger, preview the owned containers:

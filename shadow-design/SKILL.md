@@ -9,10 +9,12 @@ Use this skill before or during frontend/mobile/AI product implementation to est
 
 > **Provenance & Safe Upstream Sync**: Enhanced with vendored reference modules and templates from `ai-product-designer-skill-pack` plus 4 audited `T1_AUDITED_MARKDOWN` external Git skill packs (`ghaida/intent`, `jpoindexter/ux-flow-skills`, `phuryn/pm-skills`, `Owl-Listener/designer-skills`), all tracked with license, commit SHA, and per-file SHA-256 checksums in [`UPSTREAM_PROVENANCE.json`](UPSTREAM_PROVENANCE.json). Verify integrity or safely pull upstream GitHub updates anytime via:
 > ```bash
-> python shadow-quality/scripts/skill_vendor_sync.py verify shadow-design
+> python shadow-quality/scripts/skill_vendor_sync.py verify shadow-design  # text pins use LF endings (sha256-text-lf-v1)
 > python shadow-quality/scripts/skill_vendor_sync.py check-remote-updates shadow-design
 > python shadow-quality/scripts/skill_vendor_sync.py update-remote shadow-design
 > ```
+
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-design/scripts/..."`, and keep data paths relative to the project.
 
 ---
 
@@ -69,23 +71,9 @@ Load only the specific chapters or upstream entrypoints needed for the active de
 
 Do not load unrelated references unnecessarily.
 
-### 0b. 15-Domain Battle-Tested UX Flow Routing (`ux-flow-skills`)
-When designing or implementing any of these 15 core product flows, load the corresponding `T1` reference before writing UI code:
-- **Onboarding & First-Run Activation**: [`skills/flow-onboarding/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-onboarding/SKILL.md)
-- **Authentication, Passkeys, Magic Links, SSO & 2FA**: [`skills/flow-auth/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-auth/SKILL.md)
-- **Empty States, Skeletons & Perceived Speed**: [`skills/flow-empty-states/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-empty-states/SKILL.md)
-- **Permission Priming & Just-in-Time Prompts**: [`skills/flow-permissions/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-permissions/SKILL.md)
-- **Checkout, Cart, Express Pay & Confirmation**: [`skills/flow-checkout/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-checkout/SKILL.md)
-- **Pricing, Trials, Paywalls & Honest Cancellation**: [`skills/flow-paywall/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-paywall/SKILL.md)
-- **Settings IA, Account Management & Danger Zones**: [`skills/flow-settings/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-settings/SKILL.md)
-- **Sharing Links, Invites & Collaboration Cues**: [`skills/flow-sharing/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-sharing/SKILL.md)
-- **Navigation (Tab Bar vs Sidebar vs Command Palette)**: [`skills/flow-navigation/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-navigation/SKILL.md)
-- **App Shell (Sidebar+Main, 3-Pane, Master-Detail Collapse)**: [`skills/flow-app-shell/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-app-shell/SKILL.md)
-- **Enterprise Data Tables, Bulk Actions & Pagination**: [`skills/flow-tables/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-tables/SKILL.md)
-- **Search, Faceted Filters & Zero-Results Recovery**: [`skills/flow-search/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-search/SKILL.md)
-- **Forms, Validation Timing, Wizards & Save-and-Resume**: [`skills/flow-forms/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-forms/SKILL.md)
-- **Error Anatomy, Undo-over-Confirm, Offline & Work Preservation**: [`skills/flow-errors/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-errors/SKILL.md)
-- **AI / Chat UX, Streaming, Tool-Use Display & Human-in-the-Loop**: [`skills/flow-ai-chat/SKILL.md`](references/external-upstreams/ux-flow-skills/skills/flow-ai-chat/SKILL.md)
+### 0b. UX flow routing (`ux-flow-skills`)
+
+For onboarding, auth, empty states, permissions, checkout, paywall, settings, sharing, navigation, app shell, tables, search, forms, errors, or AI chat, pick the one or two matching flows in [ux-flow-routing.md](references/ux-flow-routing.md) before writing UI code.
 
 ---
 

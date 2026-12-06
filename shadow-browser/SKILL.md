@@ -45,6 +45,8 @@ Load ONLY the 1–2 modular playbooks needed for the active browser QA subtask:
 - Targeted Playwright/browser checks for explicitly modified UI routes on local/sandbox are **`L1_SAFE_VERIFICATION`**. Unrequested broad full-repo E2E suite runs (`playwright test` full suite during unit-test or minor edits) are **`L2: SCOPE_EXPANSION`** and require explicit Monarch approval (`shadow-monarch/scripts/execution_approval_gate.py`). Mutating E2E against production hosts is strictly prohibited without explicit `L4` approval.
 - For repeatable review of one action, run `compare_action.py` setting `role`, `route`, `action`, and `visibleState` before the run (adding `httpStatus`, `sessionPresent`, `focusedControl`, or `persistedState` where applicable) and capturing matching fields + `environment` (`"reachable"` or `"unreachable"`) from the real run with zero raw credentials/PII/tokens:
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-browser/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-browser/scripts/compare_action.py expected.json observed.json
 python -m unittest discover -s shadow-browser/tests -v

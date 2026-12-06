@@ -61,6 +61,8 @@ Before handing the Staging environment to client testers, run an internal **Inte
 
 **Evidence helper:** `python "shadow-uat/scripts/uat_evidence_verifier.py" --batch evidence.json` signs off only when every RTM ID has `PASS` (an empty list never signs off); `--param-drift` flags ignored filters and empty results (`--self-test` for probes).
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-uat/scripts/..."`, and keep data paths relative to the project.
+
 ## Reference Guide
 
 Load only the specific playbook matching your active Staging UAT subtask:

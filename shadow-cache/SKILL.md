@@ -71,6 +71,8 @@ For payment, order creation, approval, or webhook endpoints:
 
 For a single transactional database, `test_idempotency.py` exercises competing connections, changed payload, tenant/principal isolation, revoked access, interrupted commit, and lost reply (external side effects require a separate provider reconciliation test). Pair it with `cache_policy_verifier.py` for multi-tier configuration hygiene:
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-cache/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-cache/scripts/cache_policy_verifier.py --self-test
 python shadow-cache/scripts/cache_policy_verifier.py --check-cache-config path/to/cache_policy.json

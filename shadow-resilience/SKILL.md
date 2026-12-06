@@ -50,6 +50,8 @@ Load ONLY the 1–2 modular playbooks needed for the active resilience subtask:
 
 Run `drill_evidence.py` on recorded offset-aware ISO timestamps (`disruption_at`, `business_verified_at`, `recovered_checkpoint_at`) and boolean receipts (`required_dependencies_verified`, `consumer_workflow_passed`, `checkpoint_verified_in_source_timeline`). Exit `1` identifies incomplete measurements:
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-resilience/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-resilience/scripts/drill_evidence.py path/to/drill_receipt.json
 python -m unittest discover -s shadow-resilience/tests -v

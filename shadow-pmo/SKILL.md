@@ -29,6 +29,8 @@ Integrates with [`shadow-monarch/reference/CONSULTING-INTELLIGENCE-CORE.md`](../
 
 ## 2. Deterministic PMO Governance Engine
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-pmo/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-pmo/scripts/pmo_governance_engine.py" --self-test
 python "shadow-pmo/scripts/pmo_governance_engine.py" --analyze-schedule path/to/wbs_dag.json

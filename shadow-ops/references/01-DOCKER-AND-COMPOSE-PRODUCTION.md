@@ -19,6 +19,8 @@ Pair with [`vendor/OWASP_Docker_Security_Cheat_Sheet.md`](vendor/OWASP_Docker_Se
 5. **Mandatory `.dockerignore`**:
    - Exclude `.git`, `node_modules`, `.venv`, `.env*`, `dist`, `coverage`, `docs`, `*.log`, `tests`.
 
+The tags below are readable placeholders. Before production, resolve each one to its `@sha256:` digest (`docker buildx imagetools inspect <tag>`) and pin it, as `/shadow-supplychain` requires.
+
 ### Reference Template: Node.js / TypeScript Production `Dockerfile`
 ```dockerfile
 # syntax=docker/dockerfile:1.7
@@ -64,9 +66,8 @@ Every service in `docker-compose.prod.yml` MUST include:
 ```yaml
 services:
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # Digest built once in CI. Never build on the production host.
+    image: ${API_IMAGE:?set API_IMAGE to registry/name@sha256:digest}
     init: true
     restart: unless-stopped
     env_file: .env.production
@@ -115,6 +116,10 @@ services:
       retries: 5
     networks:
       - backend_net
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
     logging:
       driver: "json-file"
       options:

@@ -75,6 +75,8 @@ Map unverified assumptions across **5 Risk Dimensions** (*Value, Usability, Viab
 
 **SLA helper:** `python "shadow-discovery/scripts/sla_ambiguity.py" --text "<requirement>"` asks one calendar-vs-business-day question per duration whose basis is unstated, without assuming a basis.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-discovery/scripts/..."`, and keep data paths relative to the project.
+
 ## Reference Guide
 
 Load only the specific playbook matching your active Stage 1 Discovery subtask:

@@ -44,7 +44,8 @@ Activate this playbook when:
 ### End-to-End Citation Safety & Strict Export Pipeline (`PowerShell`)
 ```powershell
 # 1. Fetch external reference locally & enforce 7-Point File Safety + SHA-256 manifest
-python "$ShadowDocRoot/scripts/reference_verifier.py" fetch `
+#    Needs the user's approval for local staging (--allow-local-staging; result = LOCAL-UNQUARANTINED).
+python "$ShadowDocRoot/scripts/reference_verifier.py" fetch --allow-local-staging `
   --url "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf" `
   --dest-dir docs/references --title "NIST SSDF SP 800-218" `
   --venue "NIST" --year "2022" --doi "10.6028/NIST.SP.800-218"

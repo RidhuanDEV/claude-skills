@@ -17,7 +17,7 @@ Integrates with [`shadow-monarch/reference/CONSULTING-INTELLIGENCE-CORE.md`](../
 
 1. **Read-Only Forensics by Default**: Inspect repositories, schemas, dependency lockfiles, CI/CD, and operational telemetry read-only, recording `SHA-256` evidence digests and explicit **access limitations** (e.g., no prod telemetry or DB access).
 2. **Multi-Dimensional Risk Vector (Not One Black-Box Score)**:
-   - Score **8 dimensions separately** (`code_dependencies`, `architecture_coupling`, `data_integrity`, `operations_slo`, `security_supply_chain`, `business_criticality`) with configurable weights and explicit **`evidence_confidence`** (`HIGH`/`MEDIUM`/`LOW`).
+   - Assess all **8 due-diligence areas**, then score the **6 risk dimensions separately** (`code_dependencies`, `architecture_coupling`, `data_integrity`, `operations_slo`, `security_supply_chain`, `business_criticality`) with configurable weights and explicit **`evidence_confidence`** (`HIGH`/`MEDIUM`/`LOW`).
    - **Critical Rule**: Absence of automated tests does **NOT** automatically mandate a `FULL_REWRITE`. A stable core system carrying complex undocumented business rules and high downtime cost is frequently safer to preserve via **Characterization Tests + Strangler Fig / Branch by Abstraction**.
 3. **Business-Rule Archaeology**:
    - Before proposing migration cuts, cross-reference database triggers/constraints/stored procedures, API validators, batch cron jobs, and historical incident workarounds to surface hidden domain invariants.
@@ -27,6 +27,8 @@ Integrates with [`shadow-monarch/reference/CONSULTING-INTELLIGENCE-CORE.md`](../
 ---
 
 ## 2. Deterministic Forensics & Economics Engine
+
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-modernize/scripts/..."`, and keep data paths relative to the project.
 
 ```powershell
 python "shadow-modernize/scripts/modernize_forensics_engine.py" --self-test

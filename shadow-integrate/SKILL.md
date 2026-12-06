@@ -17,9 +17,12 @@ Use this skill whenever the **Monarch** integrates external services: payment ga
 ## 2. Deterministic Offline Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, zero external network calls) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-integrate/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-integrate/scripts/reconcile_unknown.py" --self-test
 python "shadow-integrate/scripts/reconcile_unknown.py" --assess path/to/unknown_record.json
+python "shadow-integrate/scripts/webhook_inbox.py" --delivery captured.json --local order.json --secret-env WEBHOOK_SECRET
 python -m unittest discover -s "shadow-integrate/tests" -v
 ```
 Supply `reconcile_unknown.py --assess` strictly with verified local operation ID, state, and evidence-backed provider capabilities (a terminal inquiry must set verified to true and match operation_id, account, currency, provider_tx_id, and integer amount_minor on both the local record and the inquiry). Graded specialist scenarios live in [evaluations.md](evaluations.md) (7 scenarios).

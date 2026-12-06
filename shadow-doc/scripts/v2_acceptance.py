@@ -7,7 +7,6 @@ and 15 Acceptance Tests with real file generation and cryptographic verification
 
 import copy
 import json
-import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,8 +36,10 @@ from v2_renderers import (
 
 
 def run_acceptance_suite(output_root: Path) -> Dict[str, Any]:
-    if output_root.exists():
-        shutil.rmtree(output_root)
+    # Never delete a previous run: a non-empty output folder is kept and this run writes to a fresh sibling.
+    if output_root.exists() and any(output_root.iterdir()):
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+        output_root = output_root.with_name(f"{output_root.name}-{stamp}")
     output_root.mkdir(parents=True, exist_ok=True)
 
     results: List[Dict[str, Any]] = []
@@ -624,6 +625,7 @@ def run_acceptance_suite(output_root: Path) -> Dict[str, Any]:
         "passed": passed_count,
         "failed": len(results) - passed_count,
         "all_passed": passed_count == len(results),
+        "output_root": str(output_root),
         "results": results,
     }
 

@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** plans, implements, audits, migrates, dia
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-seo/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-seo/scripts/seo_audit_verifier.py" --self-test
 python "shadow-seo/scripts/seo_audit_verifier.py" --check-redirects path/to/redirects.json

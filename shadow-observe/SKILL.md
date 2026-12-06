@@ -53,6 +53,8 @@ Load ONLY the 1–2 modular playbooks needed for the active observability subtas
 
 Validate metrics/alerts/sampling configs and captured JSON log samples deterministically before shipping:
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-observe/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-observe/scripts/telemetry_hygiene_verifier.py --self-test
 python shadow-observe/scripts/telemetry_hygiene_verifier.py --check-metrics-config path/to/alerts_and_metrics.json

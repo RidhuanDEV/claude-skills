@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+HASH_POLICY = "sha256-text-lf-v1"
+TEXT_EXTENSIONS = {".md", ".txt", ".json", ".yaml", ".yml"}
 PACKAGE = Path(__file__).resolve().parents[1]
 FLOWS = ("ai-chat", "app-shell", "auth", "checkout", "empty-states", "errors", "forms",
          "navigation", "onboarding", "paywall", "permissions", "search", "settings", "sharing", "tables")
@@ -11,6 +13,14 @@ CHAPTERS = ("discovery-and-evidence", "story-to-flow", "state-machine-and-edge-c
             "information-architecture-and-patterns", "existing-system-guardian",
             "accessibility-responsive-content", "privacy-security-and-ethics", "async-and-ai-ux",
             "ux-evaluation-and-gates", "handoff-and-measurement", "external-projects-and-trust")
+
+
+def pinned_sha256(path):
+    """Hash declared text with LF endings so a pin holds on any checkout; other bytes stay exact."""
+    data = path.read_bytes()
+    if path.suffix.lower() in TEXT_EXTENSIONS and b"\0" not in data:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def resolve_method(method, *, decision=None, flows=(), chapter=None, output="chat", package=PACKAGE):
@@ -37,6 +47,8 @@ def resolve_method(method, *, decision=None, flows=(), chapter=None, output="cha
     if any(flow not in FLOWS for flow in flows):
         return {**result, "status": "UNSUPPORTED", "reason": "Unknown flow"}
     manifest = json.loads((package / "UPSTREAM_PROVENANCE.json").read_text(encoding="utf-8-sig"))
+    if manifest.get("hash_policy") != HASH_POLICY:
+        return {**result, "status": "UNAVAILABLE", "reason": "Unsupported hash policy"}
     pinned = {record["vendored_path"]: record for record in manifest["files"]}
     paths = [row["path"]]
     if method == "ai-product-designer" and chapter:
@@ -53,7 +65,7 @@ def resolve_method(method, *, decision=None, flows=(), chapter=None, output="cha
         source = (package / relative).resolve()
         if not source.is_relative_to(package) or not record or record.get("status") != "SAFE" or not source.is_file():
             return {**result, "status": "UNAVAILABLE", "resource": relative}
-        actual = hashlib.sha256(source.read_bytes()).hexdigest()
+        actual = pinned_sha256(source)
         if actual != record["sha256"]:
             return {**result, "status": "UNAVAILABLE", "resource": relative, "reason": "Pin mismatch"}
         pack = manifest["vendored_packs"][record["pack_name"]]

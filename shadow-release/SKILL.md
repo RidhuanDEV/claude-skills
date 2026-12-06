@@ -51,6 +51,8 @@ Immediately after deploy (`< 2 minutes`):
 
 ## 3. Deterministic Release Readiness Verification
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-release/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-release/scripts/release_readiness_verifier.py --self-test
 python shadow-release/scripts/release_readiness_verifier.py --check-release path/to/release_manifest.json

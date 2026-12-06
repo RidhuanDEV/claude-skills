@@ -28,6 +28,7 @@ DNS_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 CRLF_RE = re.compile(r"[\r\n]")
 UNSUPPORTED_MEDIA_RE = re.compile(r"(?:data:image/|<svg[\s>])", re.IGNORECASE)
 UNRESOLVED_VAR_RE = re.compile(r"\{\{[^}]+\}\}")
+STATUS_CODE_RE = re.compile(r"([245])(?:\d\d|\.\d{1,3}\.\d{1,3})")
 
 
 def _domain(value: object, label_pattern: re.Pattern[str] = DNS_LABEL_RE) -> str:
@@ -262,12 +263,15 @@ def classify_dsn_bounce(dsn_code: str, event_type: str = "BOUNCE") -> dict[str, 
     code = dsn_code.strip()
     if etype == "COMPLAINT":
         return {"dsn_code": code, "disposition": "SUPPRESS_PERMANENT", "retry": False, "alert": True}
+    match = STATUS_CODE_RE.fullmatch(code)
+    if match is None:
+        return {"dsn_code": code, "disposition": "REVIEW_UNCLASSIFIED", "retry": False, "alert": True}
+    if match[1] == "2":
+        return {"dsn_code": code, "disposition": "ACCEPTED", "retry": False, "alert": False}
     if code.startswith("5.7."):
         return {"dsn_code": code, "disposition": "ALERT_REPUTATION_POLICY", "retry": False, "alert": True}
-    if code.startswith("5."):
+    if match[1] == "5":
         return {"dsn_code": code, "disposition": "SUPPRESS_PERMANENT", "retry": False, "alert": False}
-    if code.startswith("4."):
-        return {"dsn_code": code, "disposition": "RETRY_BOUNDED_BACKOFF", "retry": True, "alert": False}
     return {"dsn_code": code, "disposition": "RETRY_BOUNDED_BACKOFF", "retry": True, "alert": False}
 
 
@@ -345,14 +349,14 @@ def run_self_test() -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Shadow Email Offline Deliverability & Safety Verifier")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--check-dns", default=None)
     parser.add_argument("--check-rfc8058", default=None)
     parser.add_argument("--check-artifact", default=None)
     parser.add_argument("--classify-dsn", default=None)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         res = run_self_test()

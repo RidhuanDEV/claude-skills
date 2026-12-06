@@ -25,6 +25,8 @@ Pass the owning service's `projectRoot` and target protocol to read-only `discov
 ## 3. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-api/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-api/scripts/api_contract_verifier.py" --self-test
 python "shadow-api/scripts/api_contract_verifier.py" --check-problem-json path/to/error.json

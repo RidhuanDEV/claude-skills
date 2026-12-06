@@ -18,11 +18,13 @@ Use this skill whenever the **Monarch** designs, builds, hardens, tests, or trou
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-email/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-email/scripts/email_deliverability_verifier.py" --self-test
 python "shadow-email/scripts/email_deliverability_verifier.py" --check-dns path/to/dns.json
-python "shadow-email/scripts/email_deliverability_verifier.py" --check-headers path/to/headers.json
-python "shadow-email/scripts/email_deliverability_verifier.py" --check-template path/to/template.html
+python "shadow-email/scripts/email_deliverability_verifier.py" --check-rfc8058 path/to/message.json
+python "shadow-email/scripts/email_deliverability_verifier.py" --check-artifact path/to/artifact.json
 python -m unittest discover -s "shadow-email/tests" -v
 ```
 Graded specialist scenarios live in [evaluations.md](evaluations.md) (9 scenarios covering DNS alignment, RFC 8058 transactional vs bulk distinction, Outlook VML/dark mode, DSN `4.x.x`/`5.x.x`, CRLF injection, failover safety, and `250 OK` missing-in-inbox RCA).

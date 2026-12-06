@@ -36,6 +36,8 @@ Read [`methodologies/HYBRID-BM25-VECTOR-RRF-AND-ACL.md`](methodologies/HYBRID-BM
 6. **Tune Hybrid RRF / Rerank Under Latency & Cost Budget:** Compare lexical-only vs vector-only vs RRF ($k=60$) + optional cross-encoder rerank.
 7. **Zero-Downtime Alias Reindexing:** Build `index_v2` -> backfill -> verify counts/parity -> atomic alias swap (`index_live`), keeping `index_v1` for instant rollback.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-search/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-search/scripts/search_relevance_acl_gate.py" --self-test
 python "shadow-search/scripts/search_relevance_acl_gate.py" --evaluate path/to/search_eval.json

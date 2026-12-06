@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** designs or modifies schemas storing pers
 ## 2. Deterministic Privacy & Synthetic Erasure CLI
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-privacy/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-privacy/scripts/privacy_pdp_auditor.py" --scan .
 python "shadow-privacy/scripts/privacy_pdp_auditor.py" --self-test

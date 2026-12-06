@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** evaluates RAG pipelines, prompt classifi
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-eval/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-eval/scripts/ai_eval_gate.py" --self-test
 python "shadow-eval/scripts/ai_eval_gate.py" --score-rag path/to/rag_eval_dataset.json
@@ -38,7 +40,7 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Retrieval (`/shadow-search`) vs Generation RAG Triad, claim-level Faithfulness & ACL isolation | CORE | [references/02-rag-retrieval-and-faithfulness-metrics.md](references/02-rag-retrieval-and-faithfulness-metrics.md) |
 | Deterministic vs LLM-as-a-Judge, position/verbosity bias, Cohen's kappa & false-pass calibration | ADVANCED | [references/03-graders-llm-judge-and-calibration.md](references/03-graders-llm-judge-and-calibration.md) |
 | Agent tool-use & action-trace grading, indirect injection stubs, HITL approval & step budgets | ADVANCED | [references/04-tool-use-and-agent-trace-evaluation.md](references/04-tool-use-and-agent-trace-evaluation.md) |
-| OWASP Top 10 for LLM 2026 (`LLM01`–`LLM10`) & Agentic Top 10 (`ASI01`–`ASI10`) red-teaming & NIST AI 600-1 GenAI Profile | CORE | [references/05-owasp-llm-2025-red-teaming-and-nist-ai-600-1.md](references/05-owasp-llm-2025-red-teaming-and-nist-ai-600-1.md) |
+| OWASP Top 10 for LLM 2026 (`LLM01`–`LLM10`) & Agentic Top 10 (`ASI01`–`ASI10`) red-teaming & NIST AI 600-1 GenAI Profile | CORE | [references/05-owasp-llm-2026-red-teaming-and-nist-ai-600-1.md](references/05-owasp-llm-2026-red-teaming-and-nist-ai-600-1.md) |
 | Paired baseline-vs-candidate diffs (McNemar), PII/benchmark leakage & honest `NOT_RUN` reports | OPERATIONAL | [references/06-regression-baselines-leakage-and-reporting.md](references/06-regression-baselines-leakage-and-reporting.md) |
 
 Do not load unrelated references unnecessarily.

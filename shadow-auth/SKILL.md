@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** designs, implements, migrates, or audits
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-auth/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-auth/scripts/auth_policy_verifier.py" --self-test
 python "shadow-auth/scripts/auth_policy_verifier.py" --check-session-config path/to/session_cfg.json

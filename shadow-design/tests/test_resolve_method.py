@@ -1,4 +1,3 @@
-import hashlib
 import json
 import re
 import shutil
@@ -10,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from resolve_method import CHAPTERS, FLOWS, resolve_method
+from resolve_method import CHAPTERS, FLOWS, pinned_sha256, resolve_method
 
 
 class DesignResolverTests(unittest.TestCase):
@@ -25,7 +24,7 @@ class DesignResolverTests(unittest.TestCase):
                 self.assertEqual(result["provenance"][0]["path"], row["path"])
                 self.assertTrue(all(result[k] for k in ("owner", "evidence", "procedure", "acceptance")))
                 self.assertEqual(result["provenance"][0]["sha256"],
-                                 hashlib.sha256((ROOT / row["path"]).read_bytes()).hexdigest())
+                                 pinned_sha256(ROOT / row["path"]))
 
     def test_three_collisions_follow_decision_or_remain_undecided(self):
         for method, decision in (("survey-design", "market-segment"), ("interview-script", "purchase-decision"),
@@ -85,6 +84,50 @@ class DesignResolverTests(unittest.TestCase):
             self.assertEqual(resolve_method("userflow", flows=["checkout"], package=moved)["status"], "UNAVAILABLE")
             self.assertEqual(resolve_method("code-review", package=moved)["status"], "UNAVAILABLE")
             self.assertEqual(list(project.iterdir()), before)
+
+    def test_pins_hold_for_lf_and_crlf_but_reject_content_and_unknown_policy(self):
+        with tempfile.TemporaryDirectory() as work:
+            moved = Path(work) / "shadow-design"
+            shutil.copytree(ROOT, moved)
+
+            def status():
+                return resolve_method("userflow", flows=["checkout"], package=moved)["status"]
+
+            sources = [moved / record["vendored_path"] for record in
+                       json.loads((moved / "UPSTREAM_PROVENANCE.json").read_text(encoding="utf8"))["files"]]
+            for ending in (b"\n", b"\r\n"):
+                for source in sources:
+                    source.write_bytes(source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
+                with self.subTest(ending=ending):
+                    self.assertEqual(status(), "READY")
+            target = moved / resolve_method("userflow", flows=["checkout"], package=moved)["read"][0]
+            original = target.read_bytes()
+            for tampered in (original + b" ", original.replace(b"a", b"b", 1), original + b"\0",
+                             original.replace(b"\r\n", b"\r"), b""):
+                target.write_bytes(tampered)
+                with self.subTest(size=len(tampered)):
+                    self.assertEqual(status(), "UNAVAILABLE")
+            target.write_bytes(original)
+            manifest = moved / "UPSTREAM_PROVENANCE.json"
+            data = json.loads(manifest.read_text(encoding="utf8"))
+            data["hash_policy"] = "unknown"
+            manifest.write_text(json.dumps(data), encoding="utf8")
+            self.assertEqual(status(), "UNAVAILABLE")
+
+    def test_resolver_and_vendor_sync_share_one_hash_policy(self):
+        sys.path.insert(0, str(ROOT.parent / "shadow-quality" / "scripts"))
+        import resolve_method as resolver
+        import skill_vendor_sync as sync
+        self.assertEqual(resolver.HASH_POLICY, sync.HASH_POLICY)
+        self.assertEqual(resolver.TEXT_EXTENSIONS, sync.ALLOWED_T1_EXTENSIONS)
+        with tempfile.TemporaryDirectory() as work:
+            for name, data in (("a.md", b"x\r\ny\n"), ("b.bin", b"x\r\ny\n"), ("c.md", b"x\r\n\0")):
+                path = Path(work) / name
+                path.write_bytes(data)
+                self.assertEqual(resolver.pinned_sha256(path), sync.sha256_file(path))
+            self.assertNotEqual(resolver.pinned_sha256(Path(work) / "a.md"),
+                                resolver.pinned_sha256(Path(work) / "b.bin"))
+        self.assertEqual(sync.verify_vendored_skill(ROOT), (True, []))
 
     def test_all_design_entrypoint_links_resolve_from_the_package(self):
         entry = (ROOT / "SKILL.md").read_text(encoding="utf8")

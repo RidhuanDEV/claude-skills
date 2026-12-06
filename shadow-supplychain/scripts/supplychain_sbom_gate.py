@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 import re
 import sys
@@ -61,6 +61,26 @@ def calendar_date(value: object, field: str) -> date:
     if parsed.isoformat() != value:
         raise ValueError(f"{field} requires YYYY-MM-DD.")
     return parsed
+
+
+def waiver_expiry(waiver: dict[str, Any]) -> date:
+    """`expires_on` is the documented field; `expires_at` stays accepted for older manifests."""
+    if "expires_on" in waiver and "expires_at" in waiver and waiver["expires_on"] != waiver["expires_at"]:
+        raise ValueError("Waiver has conflicting expires_on and expires_at.")
+    field = "expires_on" if "expires_on" in waiver else "expires_at"
+    return calendar_date(waiver.get(field), field)
+
+
+def utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def resolve_assessment_date(requested: str | None, today: date) -> tuple[str, str]:
+    """Default to today (UTC). An earlier date could revive an expired waiver, so it is analysis only."""
+    if requested is None:
+        return today.isoformat(), "CURRENT"
+    chosen = calendar_date(requested, "as_of_date")
+    return chosen.isoformat(), "HISTORICAL_ANALYSIS" if chosen < today else "CURRENT"
 
 
 def inventory(records: object, platform: str | None) -> tuple[set[tuple], list[tuple]]:
@@ -119,7 +139,7 @@ def verify_supplychain_manifest(spec: dict[str, Any], *, policy=None, receipt=No
             if not isinstance(waiver, dict):
                 raise ValueError("waiver requires an object.")
             cve = text_field(waiver.get("cve_id"), "cve_id")
-            expiry = calendar_date(waiver.get("expires_at"), "expires_at")
+            expiry = waiver_expiry(waiver)
             if as_of is None:
                 missing.append("Waiver evaluation requires an independent assessment date.")
             elif expiry < calendar_date(as_of, "as_of"):
@@ -222,16 +242,16 @@ def run_self_test() -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, *, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(description="Shadow Supply-Chain SBOM & Provenance Gate")
     parser.add_argument("--verify", default=None, help="JSON supply-chain manifest")
     parser.add_argument("--policy", help="Trusted consumer policy JSON")
     parser.add_argument("--receipt", help="Trusted CI verifier result JSON, supplied independently of the manifest")
     parser.add_argument("--artifact", help="Release artifact to hash locally")
-    parser.add_argument("--as-of-date", help="Independent waiver assessment date, YYYY-MM-DD")
+    parser.add_argument("--as-of-date", help="Waiver assessment date, YYYY-MM-DD (default: today, UTC). An earlier date is analysis only and never passes.")
     parser.add_argument("--out", default=None, help="Optional output file path")
     parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         out_data = run_self_test()
@@ -240,6 +260,7 @@ def main() -> int:
         def read_json(file):
             return json.loads(Path(file).read_text(encoding="utf-8-sig"))
         try:
+            as_of, mode = resolve_assessment_date(args.as_of_date, today or utc_today())
             digest = None
             if args.artifact:
                 with Path(args.artifact).open("rb") as stream:
@@ -250,7 +271,10 @@ def main() -> int:
             out_data = verify_supplychain_manifest(read_json(args.verify),
                 policy=read_json(args.policy) if args.policy else None,
                 receipt=read_json(args.receipt) if args.receipt else None,
-                artifact_digest=digest, as_of=args.as_of_date)
+                artifact_digest=digest, as_of=as_of)
+            out_data.update(assessment_date=as_of, assessment_mode=mode)
+            if mode == "HISTORICAL_ANALYSIS" and out_data["status"] == "PASS":
+                out_data.update(status="ANALYSIS_ONLY", valid=False)
         except (OSError, ValueError) as exc:
             out_data = {"skill_id": "shadow-supplychain", "status": "INCOMPLETE", "valid": False,
                         "provenance_status": "UNVERIFIED", "errors": [str(exc)]}

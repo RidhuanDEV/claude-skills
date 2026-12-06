@@ -20,10 +20,8 @@ def reconcile_multi_host_install(
         skills_dir.mkdir(parents=True, exist_ok=True)
         for skill_dir in sorted(source_skills.iterdir()):
             if skill_dir.is_dir():
-                dest = skills_dir / skill_dir.name
-                if dest.exists():
-                    shutil.rmtree(dest)
-                shutil.copytree(skill_dir, dest)
+                # Additive: copy over what is there; never delete the destination first.
+                shutil.copytree(skill_dir, skills_dir / skill_dir.name, dirs_exist_ok=True)
         installed_hosts.append(host)
         if interrupt_after_host and host == interrupt_after_host:
             partial = True
@@ -33,10 +31,7 @@ def reconcile_multi_host_install(
 
 def rollback_single_skill(host_roots: dict[str, Path], skill_name: str, backup_dir: Path) -> None:
     for target in host_roots.values():
-        dest = target / "skills" / skill_name
-        if dest.exists():
-            shutil.rmtree(dest)
-        shutil.copytree(backup_dir / skill_name, dest)
+        shutil.copytree(backup_dir / skill_name, target / "skills" / skill_name, dirs_exist_ok=True)
 
 
 class InstallerAndCrossHostParityTests(unittest.TestCase):

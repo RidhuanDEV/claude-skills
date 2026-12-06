@@ -30,6 +30,8 @@ Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `refe
 
 ## Work protocol
 
+Skill commands such as `python "shadow-auth/scripts/..."` name paths inside the skills folder. From a user's project, prefix the script with the folder that holds the skills and keep data paths (`--repo .`, input files) relative to the project.
+
 1. **Discover** toolchain versions, scripts, module boundaries, error envelopes and test idioms.
 2. **Precedents:** find 1–3 comparable modules; local conventions beat generic defaults.
 3. **Invariants:** name the API shapes, authorization rules, states and compatibility that must not change.
@@ -52,7 +54,7 @@ Load only what the task needs:
 
 - [MONARCH-PLAYBOOK.md](reference/MONARCH-PLAYBOOK.md): full doctrine (persona, Mana Conservation, contract discipline, official-first dependencies, SSO SDK preservation, resource teardown, communication).
 - [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 59-skill SDLC matrix.
-- [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md).
+- [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md), [REMOTE-QUARANTINE-POLICY.md](reference/REMOTE-QUARANTINE-POLICY.md).
 
 ## Skill index (59)
 

@@ -11,7 +11,8 @@
       "verified_on": "2026-11-26",
       "review_by": "2027-05-26",
       "stale_patterns": [
-        "(?i)OWASP\\s+(?:Top\\s*10\\s+)?(?:for\\s+)?LLM(?:\\s+Applications)?\\s*(?:\\(|\\s)?2025(?!\\s*(?:edition|edisi)\\b[^\\n]{0,80}(?:superseded|previous|digantikan|sebelumnya))"
+        "(?i)OWASP\\s+(?:Top\\s*10\\s+)?(?:for\\s+)?LLM(?:\\s+Applications)?\\s*(?:\\(|\\s)?2025(?!\\s*(?:edition|edisi)\\b[^\\n]{0,80}(?:superseded|previous|digantikan|sebelumnya))",
+        "\\bLLM(?:0[1-9]|10):2025\\b"
       ],
       "allow_context": "(?i)superseded|previous edition|edisi sebelumnya|2025 numbering|penomoran 2025|2025\\s*(?:→|->)\\s*2026"
     },

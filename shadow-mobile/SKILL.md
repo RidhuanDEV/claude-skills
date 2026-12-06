@@ -16,7 +16,7 @@ Grounded in authoritative standards and platform rules indexed in the `## Refere
 ## 1. The 5-Gate Mobile Production & Store Readiness Workflow
 
 ### Gate 1: OWASP MASVS v2.1.0 Security & Storage Audit
-- **`MASVS-STORAGE`**: Sensitive tokens/keys live strictly in iOS **Keychain** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) or Android **Keystore / EncryptedSharedPreferences** — never plaintext `AsyncStorage`, `UserDefaults`, or `SharedPreferences`.
+- **`MASVS-STORAGE`**: Sensitive tokens/keys live strictly in iOS **Keychain** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) or Android **Keystore-backed encryption (for example Tink AEAD)** — never plaintext `AsyncStorage`, `UserDefaults`, or `SharedPreferences`.
 - **`MASVS-NETWORK`**: Enforce TLS 1.2+/1.3 (`android:usesCleartextTraffic="false"` and iOS `NSAllowsArbitraryLoads` = `false`); disable WebView file/universal access unless strictly sandboxed.
 - **`MASVS-PLATFORM`**: Explicitly set `android:exported="false"` on internal `Activity`, `Service`, `BroadcastReceiver`, and `ContentProvider` components; validate deep-link URLs against allowlists.
 - **`MASVS-RESILIENCE`**: Use **Google Play Integrity API** (not deprecated SafetyNet) and iOS **App Attest** (`DCAppAttestService`) for high-risk financial/auth requests, plus R8/ProGuard obfuscation (`minifyEnabled true`, `shrinkResources true`) and symbol upload (`mapping.txt` / `.dSYM`).
@@ -41,6 +41,8 @@ Grounded in authoritative standards and platform rules indexed in the `## Refere
 
 ## 2. Automated Mobile Release & MASVS Gate Script
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-mobile/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-mobile/scripts/mobile_release_gate.py" --scan .
 python "shadow-mobile/scripts/mobile_release_gate.py" --self-test
@@ -49,7 +51,7 @@ python "shadow-mobile/scripts/mobile_release_gate.py" --self-test
 Report findings with exact `MASVS ID / Store Policy`, `file:line`, impact (rejection risk vs security exploit), and concrete XML/Gradle/Plist patch.
 Use official CLI generators (`create-expo-app`, `flutter create`) and non-destructively verified packages with pinned versions per `shadow-monarch/reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md` (`official_first_verifier.py`).
 
-Bind release advice to the shipping channel, build variant and artifact digest. Source scans exclude build output. Inspect the merged manifest or signed package with the project's existing build tools for final effective settings. For storage changes exercise upgrade from a supported installed version with existing data and interrupted migration. Record whether old clients can still use the deployed service.
+Bind release advice to the shipping channel, build variant and artifact digest. Source scans exclude build output. Inspect the merged manifest or signed package with the project's existing build tools for final effective settings. Jetpack `security-crypto` (`EncryptedSharedPreferences`) is deprecated: do not add it, and migrate existing data by reading with the old key, rewriting, verifying, then deleting. For storage changes exercise upgrade from a supported installed version with existing data and interrupted migration. Record whether old clients can still use the deployed service.
 
 ## Reference Guide
 

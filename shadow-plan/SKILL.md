@@ -79,4 +79,6 @@ Load only the specific playbook matching your active sprint planning subtask:
 | Automated Sprint DAG, Traceability & Approval-Tag Verifier | [scripts/sprint_dag_verifier.py](scripts/sprint_dag_verifier.py) (`python shadow-plan/scripts/sprint_dag_verifier.py --self-test`) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-plan/scripts/..."`, and keep data paths relative to the project.
+
 Do not load unrelated references unnecessarily.

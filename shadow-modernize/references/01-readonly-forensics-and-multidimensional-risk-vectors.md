@@ -57,7 +57,7 @@ export function auditRiskVectorHonesty(
   const issues: string[] = [];
   for (const item of assessments) {
     if (item.score < 1 || item.score > 5) {
-      issues.push(`${item.axis}: score ${item.score} out of 1..5 bounds.`);
+      issues.push(`${item.axis}: score ${item.score} out of 0..5 bounds.`);
     }
     if (item.evidenceRefs.length === 0 && item.confidence !== 'LOW') {
       issues.push(

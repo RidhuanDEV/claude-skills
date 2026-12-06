@@ -38,6 +38,8 @@ Read the requested deliverable, runtime, platform, and team constraints. In a mo
 4. **Add Conditional Infrastructure Strictly On Need:** Persistence -> migration path + isolated test DB; queue -> ack/retry ownership; cache -> tenant isolation & invalidation; `/healthz` vs `/readyz` -> only for HTTP runtimes where needed (optional cache outage must not falsely kill healthy replicas). Route unsettled API docs choices to `/shadow-api`.
 5. **Verify & Hand Off:** Run build, lint, test, and smoke commands from a clean working directory; compare created paths against the preview; stop any smoke-test server before returning; require separate authority for remote publication, shared infra, or deleting user files.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-bootstrap/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-bootstrap/scripts/preview_scaffold.py ./target-app --profile http
 python -m unittest discover -s shadow-bootstrap/tests -v

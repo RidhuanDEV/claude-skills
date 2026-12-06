@@ -10,7 +10,9 @@ Every production Kubernetes workload MUST define:
 - Separate `startupProbe`, `livenessProbe` (process-only, NEVER querying external DB), and `readinessProbe` (checks DB/Redis readiness).
 - `preStop` lifecycle hook (`sleep 5`) + `terminationGracePeriodSeconds: 30` so kube-proxy/Ingress drains in-flight requests before `SIGTERM`.
 - Strict `securityContext` (`runAsNonRoot: true`, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`).
-- `PodDisruptionBudget` (`minAvailable: 1`) and `HorizontalPodAutoscaler`.
+- `PodDisruptionBudget` below the minimum replica count, and a `HorizontalPodAutoscaler` (leave `spec.replicas` out, the HPA owns it).
+- Default-deny `NetworkPolicy` plus explicit ingress and egress. It only works when the cluster CNI enforces policies.
+- Image pinned by `@sha256:` digest. Replace every `<...>` placeholder before applying.
 
 ```yaml
 apiVersion: apps/v1
@@ -19,7 +21,6 @@ metadata:
   name: api-server
   namespace: prod
 spec:
-  replicas: 3
   revisionHistoryLimit: 5
   strategy:
     type: RollingUpdate
@@ -45,7 +46,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: registry.example.com/app/api:v1.2.0
+          image: registry.example.com/app/api@sha256:<64-hex-digest-from-ci>
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
@@ -105,6 +106,71 @@ spec:
   selector:
     matchLabels:
       app: api-server
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-server
+  namespace: prod
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-server
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: prod
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-server
+  namespace: prod
+spec:
+  podSelector:
+    matchLabels:
+      app: api-server
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: <ingress-namespace>
+      ports:
+        - port: http
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: <database-cidr>
+      ports:
+        - port: 5432
 ```
 
 ---
@@ -112,4 +178,26 @@ spec:
 ## 2. Terraform / OpenTofu Module Hygiene
 
 - Always separate `versions.tf`, `variables.tf`, `main.tf`, and `outputs.tf`.
-- Enforce remote state locking (S3 + DynamoDB or GCS) and set `lifecycle { prevent_destroy = true }` on stateful databases and storage buckets.
+- Use remote state with locking and encryption, and set `prevent_destroy` on stateful databases and buckets.
+- Review a saved plan, then apply exactly that plan. `apply` is `L4`; never use `-auto-approve` on shared environments.
+
+```hcl
+terraform {
+  required_version = ">= 1.10"
+  backend "s3" {
+    bucket       = "<state-bucket>"
+    key          = "prod/app.tfstate"
+    region       = "<region>"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+```
+
+```bash
+terraform plan -out=tfplan        # L0: check for replace/destroy before asking for approval
+terraform show tfplan
+terraform apply tfplan            # L4: only after explicit approval
+```
+
+Scope: this covers state, locking and the plan gate. Provider modules, Helm charts and drift automation are not templated here; use the official provider documentation for the installed version.

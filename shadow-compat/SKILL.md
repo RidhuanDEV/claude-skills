@@ -43,6 +43,8 @@ Load ONLY the 1–2 modular playbooks needed for the active compatibility subtas
 
 ## 2. Deterministic Compatibility & Consumer Replay Verification
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-compat/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-compat/scripts/compat_deprecation_verifier.py --self-test
 python shadow-compat/scripts/compat_deprecation_verifier.py --check-compat path/to/compat_spec.json

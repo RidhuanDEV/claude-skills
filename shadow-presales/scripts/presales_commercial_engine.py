@@ -19,6 +19,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shadow-monarch" / 
 from shadow_input import InvalidInput, run_checked_cli, strict_bool
 
 
+def _number(spec: dict[str, Any], field: str, default: float, low: float, high: float) -> float:
+    """Read a finite JSON number inside [low, high]."""
+    value = spec.get(field, default)
+    if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+        raise InvalidInput(f"{field} must be a finite JSON number in [{low}, {high}].")
+    return float(value)
+
+
 def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
     """Compute conservative, expected, and stress server sizing from workload classes."""
     workloads = spec.get("workload_classes", [])
@@ -35,21 +43,26 @@ def compute_capacity_scenarios(spec: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("target_cpu_utilization must be between 0.10 and 0.85.")
 
     min_ha_instances = max(2, int(spec.get("ha_instances", 2)))
-    os_base_mb = float(spec.get("ram_base_os_mb", 1024.0))
-    app_base_mb = float(spec.get("ram_app_base_mb", 1024.0))
-    cache_mb = float(spec.get("ram_cache_mb", 2048.0))
+    os_base_mb = _number(spec, "ram_base_os_mb", 1024.0, 0, 1e9)
+    app_base_mb = _number(spec, "ram_app_base_mb", 1024.0, 0, 1e9)
+    cache_mb = _number(spec, "ram_cache_mb", 2048.0, 0, 1e9)
 
     # Configurable DB storage parameters (explicitly tracked, not hidden constants)
-    db_row_bytes = float(spec.get("db_row_bytes", 1024.0))
-    rows_per_year = float(spec.get("rows_per_year", 1_000_000.0))
-    retention_years = float(spec.get("retention_years", 5.0))
-    index_overhead = float(spec.get("db_index_overhead_pct", 0.35))
-    wal_headroom = float(spec.get("db_wal_headroom_pct", 0.30))
+    db_row_bytes = _number(spec, "db_row_bytes", 1024.0, 0, 1e12)
+    rows_per_year = _number(spec, "rows_per_year", 1_000_000.0, 0, 1e15)
+    retention_years = _number(spec, "retention_years", 5.0, 0, 100)
+    index_overhead = _number(spec, "db_index_overhead_pct", 0.35, 0, 10)
+    wal_headroom = _number(spec, "db_wal_headroom_pct", 0.30, 0, 10)
 
     raw_db_gb = (db_row_bytes * rows_per_year * retention_years) / (1024.0 ** 3)
     db_storage_gb = round(raw_db_gb * (1.0 + index_overhead) * (1.0 + wal_headroom), 2)
 
     multipliers = spec.get("scenario_multipliers", {"conservative": 1.0, "expected": 1.5, "stress": 3.0})
+    if not isinstance(multipliers, dict):
+        raise InvalidInput("scenario_multipliers must be a JSON object.")
+    ordered = [_number(multipliers, label, 0.0, 0.01, 1000) for label in ("conservative", "expected", "stress")]
+    if ordered != sorted(ordered):
+        raise InvalidInput("scenario_multipliers must not decrease from conservative to stress.")
     scenarios: dict[str, Any] = {}
 
     for label in ("conservative", "expected", "stress"):
@@ -117,13 +130,15 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
     if strict_bool(spec.get("claim_official_hps_authority", False), "claim_official_hps_authority"):
         raise PermissionError("HG3_UNAUTHORIZED_PPK_HPS_DETERMINATION: Provider/AI cannot determine or approve official HPS on behalf of PPK.")
 
-    years = int(spec.get("years", 3))
+    years = spec.get("years", 3)
+    if type(years) is not int:
+        raise InvalidInput("years must be a whole JSON number.")
     if not (1 <= years <= 10):
         raise ValueError("years must be between 1 and 10.")
 
-    discount_rate = float(spec.get("discount_rate", 0.08))
-    fx_shock_pct = float(spec.get("fx_shock_pct", 0.10))
-    ppn_rate = float(spec.get("ppn_rate", 0.11))
+    discount_rate = _number(spec, "discount_rate", 0.08, 0, 1)
+    fx_shock_pct = _number(spec, "fx_shock_pct", 0.10, 0, 10)
+    ppn_rate = _number(spec, "ppn_rate", 0.11, 0, 1)
 
     personnel_items = spec.get("personnel_items", [])
     infra_capex_items = spec.get("infra_capex_items", [])
@@ -142,8 +157,8 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
     support_capex = sum(_cost_factor(i, "qty") * _cost_factor(i, "unit_price") for i in support_capex_items)
 
     capex_direct_cost = round(personnel_cost + infra_capex + support_capex, 2)
-    margin_pct = float(spec.get("target_margin_pct", 0.20))
-    capex_bid_pre_tax = round(capex_direct_cost / max(0.05, 1.0 - margin_pct), 2) if strict_bool(spec.get("apply_margin_to_capex", True), "apply_margin_to_capex") else capex_direct_cost
+    margin_pct = _number(spec, "target_margin_pct", 0.20, 0, 0.95)
+    capex_bid_pre_tax = round(capex_direct_cost / (1.0 - margin_pct), 2) if strict_bool(spec.get("apply_margin_to_capex", True), "apply_margin_to_capex") else capex_direct_cost
     capex_ppn = round(capex_bid_pre_tax * ppn_rate, 2)
     capex_bid_incl_tax = round(capex_bid_pre_tax + capex_ppn, 2)
 
@@ -155,7 +170,7 @@ def compute_tco_and_commercial(spec: dict[str, Any]) -> dict[str, Any]:
         yr_fx_shocked = 0.0
         for item in annual_opex_items:
             base = _cost_factor(item, "annual_cost")
-            growth = float(item.get("annual_uplift_pct", 0.05))
+            growth = _number(item, "annual_uplift_pct", 0.05, -0.9, 10)
             escalated = base * ((1.0 + growth) ** (yr - 1))
             yr_cost += escalated
             if strict_bool(item.get("fx_exposed", False), "fx_exposed"):
@@ -279,6 +294,12 @@ def run_self_test() -> dict[str, Any]:
             and tco_res["tco_multi_year"]["npv_tco_pre_tax"] < tco_res["tco_multi_year"]["total_nominal_tco_pre_tax"]
             and tco_res["document_nature"] == "PROVIDER_COMMERCIAL_RAB_ESTIMATE_NOT_OFFICIAL_PPK_HPS"
         ),
+    })
+    # Hand-computed: UMKK 510M of 660M; year-one cloud cost 180M plus the 10% FX shock.
+    results.append({
+        "probe": "PRECISION-3B: Exact UMKK share and FX-stressed first-year OPEX",
+        "passed": tco_res["perpres_46_2025_checks"]["umkk_pdn_share"] == round(510 / 660, 4)
+        and tco_res["tco_multi_year"]["annual_opex_schedule"][0]["opex_fx_stress"] == 198_000_000,
     })
 
     # Precision-4: Low UMKK share flagged accurately

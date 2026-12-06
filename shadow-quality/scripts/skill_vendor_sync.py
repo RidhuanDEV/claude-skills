@@ -83,6 +83,8 @@ SKILL_DANGEROUS_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ),
 ]
 
+# Pins hash declared text with LF endings, so they hold on CRLF and LF checkouts alike.
+HASH_POLICY = "sha256-text-lf-v1"
 ALLOWED_T1_EXTENSIONS = {".md", ".txt", ".json", ".yaml", ".yml"}
 SKIP_REPO_DIRS = {".git", ".github", ".gemini", "docs", ".docs", "release-notes", "tests", "scripts", "hooks"}
 SKIP_REPO_FILES = {"CHANGELOG.md", "CONTRIBUTING.md", "CLAUDE.md", "AGENTS.md", "COMMAND_TEMPLATE.md"}
@@ -124,12 +126,16 @@ class VendoredPackRecord:
     synced_at: str
 
 
+def canonical_bytes(path: Path) -> bytes:
+    """Normalize CRLF to LF for declared text; binary and undeclared types stay byte-exact."""
+    data = path.read_bytes()
+    if path.suffix.lower() in ALLOWED_T1_EXTENSIONS and b"\0" not in data:
+        data = data.replace(b"\r\n", b"\n")
+    return data
+
+
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    return hashlib.sha256(canonical_bytes(path)).hexdigest()
 
 
 def sanitize_markdown_script_mentions(text: str) -> str:
@@ -160,8 +166,8 @@ def scan_skill_file(file_path: Path, base_dir: Path, pack_name: str = "default")
         pack_name=pack_name,
         relative_path=rel,
         vendored_path="",
-        sha256=str(res.get("sha256", "")) if file_path.exists() else "",
-        size_bytes=int(res.get("size_bytes", 0)),
+        sha256=sha256_file(file_path) if file_path.exists() else "",
+        size_bytes=len(canonical_bytes(file_path)) if file_path.exists() else 0,
         status=status,
         reasons=reasons,
     )
@@ -229,6 +235,7 @@ def _load_or_init_manifest(target_skill_dir: Path) -> Dict[str, object]:
     now_iso = datetime.now(timezone.utc).isoformat()
     return {
         "schema_version": "1.1.0",
+        "hash_policy": HASH_POLICY,
         "pack_name": "shadow-design-upstream-bundle",
         "target_skill": target_skill_dir.name,
         "trust_tier": "T1_AUDITED_MARKDOWN",
@@ -251,7 +258,7 @@ def _save_manifest(target_skill_dir: Path, data: Dict[str, object]) -> None:
     data["total_files"] = len(files_list)
     data["last_synced_at"] = datetime.now(timezone.utc).isoformat()
     manifest_path = target_skill_dir / "UPSTREAM_PROVENANCE.json"
-    manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def vendor_skill_pack(
@@ -330,27 +337,34 @@ def vendor_git_repo_t1(
     target_skill_dir: Path,
     pack_name: str,
     repo_url: str,
+    git_commit: Optional[str] = None,
 ) -> Dict[str, object]:
     """
     Filter an external Git skill repository strictly to Tier T1 (LICENSE.txt + core .md files),
     sanitize prose `<script` mentions in Markdown, run the 7-point safety + prompt-injection gate
     on every file, and vendor into `references/external-upstreams/<pack_name>/`.
+
+    `git_commit` is passed when `repo_dir` holds only text pulled from the remote quarantine host (no .git folder).
+    An existing pack folder is never deleted: it is moved to `<skill>/.superseded/<pack>-<timestamp>/`.
     """
     if not repo_dir.exists():
         raise FileNotFoundError(f"Repository directory not found: {repo_dir}")
 
-    git_sha_proc = subprocess.run(
-        ["git", "-C", str(repo_dir), "rev-parse", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    git_commit = git_sha_proc.stdout.strip() if git_sha_proc.returncode == 0 else "unknown"
+    if git_commit is None:
+        git_sha_proc = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        git_commit = git_sha_proc.stdout.strip() if git_sha_proc.returncode == 0 else "unknown"
     license_summary = detect_license_summary(repo_dir)
 
     pack_dest = target_skill_dir / "references" / "external-upstreams" / pack_name
     if pack_dest.exists():
-        shutil.rmtree(pack_dest)
+        superseded = target_skill_dir / ".superseded" / f"{pack_name}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        superseded.parent.mkdir(parents=True, exist_ok=True)
+        pack_dest.rename(superseded)  # moved, not deleted: the previous vendored copy stays recoverable
     pack_dest.mkdir(parents=True, exist_ok=True)
 
     excluded_non_t1 = 0
@@ -381,7 +395,7 @@ def vendor_git_repo_t1(
 
         raw_text = src_path.read_text(encoding="utf-8", errors="replace")
         clean_text = sanitize_markdown_script_mentions(raw_text)
-        dest_file.write_text(clean_text, encoding="utf-8")
+        dest_file.write_text(clean_text, encoding="utf-8", newline="\n")
 
         scan_entry = scan_skill_file(dest_file, target_skill_dir, pack_name=pack_name)
         if scan_entry.status != "SAFE":
@@ -393,7 +407,7 @@ def vendor_git_repo_t1(
         scan_entry.relative_path = rel_posix
         scan_entry.vendored_path = dest_file.relative_to(target_skill_dir).as_posix()
         scan_entry.sha256 = sha256_file(dest_file)
-        scan_entry.size_bytes = dest_file.stat().st_size
+        scan_entry.size_bytes = len(canonical_bytes(dest_file))
         vendored_entries.append(asdict(scan_entry))
 
     data = _load_or_init_manifest(target_skill_dir)
@@ -457,6 +471,8 @@ def verify_vendored_skill(target_skill_dir: Path) -> Tuple[bool, List[str]]:
 
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     issues: List[str] = []
+    if data.get("hash_policy") != HASH_POLICY:
+        issues.append(f"UNSUPPORTED_HASH_POLICY:{data.get('hash_policy')}")
     for f_entry in data.get("files", []):
         v_path = target_skill_dir / str(f_entry["vendored_path"])
         if not v_path.exists():
@@ -577,23 +593,33 @@ def update_remote_git_packs(target_skill_dir: Path) -> List[Dict[str, object]]:
 
         pack_name = str(st["pack_name"])
         url = str(st["upstream_url"])
-        tmp_dir = Path(tempfile.mkdtemp(prefix=f"shadow_update_{pack_name}_"))
-        try:
-            clone_proc = subprocess.run(
-                ["git", "clone", "--depth", "1", url, str(tmp_dir)],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if clone_proc.returncode != 0:
-                updated_results.append({**st, "action": "CLONE_FAILED", "error": clone_proc.stderr.strip()})
-                continue
-            vendor_git_repo_t1(tmp_dir, target_skill_dir, pack_name, url)
-            updated_results.append({**st, "action": "UPDATED_AND_VERIFIED_T1"})
-        finally:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
+        # The untrusted clone happens on the remote quarantine host; only its .md/LICENSE text comes back, as data.
+        clone_proc = _quarantine_helper("clone", url)
+        if clone_proc.returncode != 0:
+            updated_results.append({**st, "action": "REMOTE_CLONE_FAILED", "exit_code": clone_proc.returncode,
+                                    "error": clone_proc.stderr.strip()})
+            continue
+        run_id = clone_proc.stdout.strip()
+        commit_proc = _quarantine_helper("run", run_id, "--", "git", "-C", "repo", "rev-parse", "HEAD")
+        commit = commit_proc.stdout.strip() if commit_proc.returncode == 0 else "unknown"
+        text_dir = Path(tempfile.gettempdir()) / "shadow_vendor_text" / f"{pack_name}-{run_id}"
+        text_dir.parent.mkdir(parents=True, exist_ok=True)
+        pull_proc = _quarantine_helper("pull-text", run_id, "repo", str(text_dir))
+        if pull_proc.returncode != 0:
+            updated_results.append({**st, "action": "REMOTE_PULL_FAILED", "exit_code": pull_proc.returncode,
+                                    "error": pull_proc.stderr.strip()})
+            continue
+        vendor_git_repo_t1(text_dir, target_skill_dir, pack_name, url, git_commit=commit)
+        updated_results.append({**st, "action": "UPDATED_AND_VERIFIED_T1", "quarantine_run": run_id,
+                                "text_copy": str(text_dir)})
 
     return updated_results
+
+
+def _quarantine_helper(*args: str) -> "subprocess.CompletedProcess[str]":
+    """Call the shared remote-quarantine helper (sibling skill). Exit code 3 = ssh alias not set up: ask the user."""
+    helper = Path(__file__).resolve().parents[2] / "shadow-monarch" / "scripts" / "remote_quarantine.py"
+    return subprocess.run([sys.executable, "-I", str(helper), *args], capture_output=True, text=True, timeout=1500, check=False)
 
 
 def run_self_test() -> int:
@@ -713,6 +739,7 @@ def main() -> int:
     p_vgit.add_argument("--target-skill", type=Path, required=True)
     p_vgit.add_argument("--pack-name", type=str, required=True)
     p_vgit.add_argument("--repo-url", type=str, required=True)
+    p_vgit.add_argument("--commit", type=str, default=None, help="commit id when repo_dir has no .git (text pulled from the quarantine host)")
 
     p_verify = sub.add_parser("verify", help="Verify SHA-256 integrity and safety of all vendored files")
     p_verify.add_argument("target_skill_dir", type=Path)
@@ -748,7 +775,7 @@ def main() -> int:
         return 0
 
     if args.cmd == "vendor-git":
-        data = vendor_git_repo_t1(args.repo_dir, args.target_skill, args.pack_name, args.repo_url)
+        data = vendor_git_repo_t1(args.repo_dir, args.target_skill, args.pack_name, args.repo_url, git_commit=args.commit)
         pack_info = data["vendored_packs"][args.pack_name]  # type: ignore[index]
         print(
             f"Vendored Git T1 pack '{args.pack_name}' (commit {pack_info['git_commit'][:10]}, "

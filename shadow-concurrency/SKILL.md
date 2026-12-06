@@ -18,9 +18,12 @@ description: "Use when designing durable queues, outbox/inbox, duplicate deliver
 ## 2. Playbooks & Deterministic Replay Checker
 
 Read [`methodologies/DURABLE-ASYNC-OUTBOX-AND-IDEMPOTENCY.md`](methodologies/DURABLE-ASYNC-OUTBOX-AND-IDEMPOTENCY.md) and [`playbooks/STATE-MACHINE-AND-FAILURE-MATRIX.md`](playbooks/STATE-MACHINE-AND-FAILURE-MATRIX.md), then verify offline (`L0`/`L1`):
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-concurrency/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-concurrency/scripts/concurrency_invariant_checker.py" --self-test
 python "shadow-concurrency/scripts/concurrency_invariant_checker.py" --verify-workflow path/to/workflow.json
+python "shadow-concurrency/scripts/job_trace_checker.py" path/to/observed_trace.json
 python -m unittest discover -s "shadow-concurrency/tests" -v
 ```
 Graded specialist scenarios live in [evaluations.md](evaluations.md) (7 scenarios including crash-after-SMTP-before-ack duplicates, dual-write Redis outage, wallet replay double-credit, poison spin-loops, and zombie GC locks).

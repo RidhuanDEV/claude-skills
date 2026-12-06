@@ -32,8 +32,8 @@ SAFE_ICON_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 UNSAFE_SVG_RE = re.compile(
     r"(?i)(<\s*script\b|<\s*foreignObject\b|<\s*iframe\b|<\s*object\b|<\s*embed\b|"
     r"\bon[a-z]+\s*=|javascript\s*:|vbscript\s*:|<!ENTITY|<!DOCTYPE|"
-    r"(?:xlink:)?href\s*=\s*['\"]?\s*https?://|src\s*=\s*['\"]?\s*https?://|"
-    r"url\s*\(\s*['\"]?\s*https?://|@import\b)"
+    r"href\s*=(?!\s*['\"]?\s*#)|\bsrc\s*=|"
+    r"url\s*\((?!\s*['\"]?\s*#)|@import\b)"
 )
 
 OKABE_ITO = ("#0072B2", "#009E73", "#D55E00", "#CC79A7", "#E69F00", "#56B4E9")
@@ -360,11 +360,11 @@ def build_svg(spec: dict[str, Any], icons_dir: Path | None = None, theme: str = 
     ]
 
     # Engineering sheet header
-    kicker = html.escape(str(spec.get("kicker", "stack-diagram / offline")))
+    kicker = html.escape(str(spec.get("kicker", "stack-diagram / offline")).upper())
     title = html.escape(str(spec.get("title", "System Architecture")))
     subtitle = html.escape(str(spec.get("subtitle", "")))
     parts.append('<g id="header">')
-    parts.append(f'<text x="32" y="28" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" letter-spacing="0.06em" fill="{muted}">{kicker.upper()}</text>')
+    parts.append(f'<text x="32" y="28" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11" letter-spacing="0.06em" fill="{muted}">{kicker}</text>')
     parts.append(f'<text x="32" y="54" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="22" font-weight="700" letter-spacing="-0.02em" fill="{ink}">{title}</text>')
     if subtitle:
         parts.append(f'<text x="32" y="75" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" fill="{muted}">{subtitle}</text>')

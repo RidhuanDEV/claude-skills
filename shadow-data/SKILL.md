@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** manages how application data evolves, mo
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-data/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-data/scripts/data_migration_plan_verifier.py" --self-test
 python "shadow-data/scripts/data_migration_plan_verifier.py" --check-backfill-plan path/to/backfill.json

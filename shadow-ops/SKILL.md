@@ -22,10 +22,10 @@ Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the ac
 | [01-DOCKER-AND-COMPOSE-PRODUCTION.md](references/01-DOCKER-AND-COMPOSE-PRODUCTION.md) | Multi-stage Dockerfiles, non-root `USER`, `127.0.0.1`/internal networks, log rotation, `mem_limit`, `HEALTHCHECK` | Writing or hardening Dockerfiles & `docker-compose.prod.yml` |
 | [02-NGINX-CADDY-REVERSE-PROXY-HARDENING.md](references/02-NGINX-CADDY-REVERSE-PROXY-HARDENING.md) | Reverse proxy headers, SSE `proxy_buffering off`, upload limits, TLS 1.2/1.3, rate limits, HSTS | Configuring Nginx/Caddy TLS, proxy timeouts, or upload/SSE routing |
 | [03-LINUX-SYSADMIN-SYSTEMD-PM2-VPS.md](references/03-LINUX-SYSADMIN-SYSTEMD-PM2-VPS.md) | Non-root `systemd` units, PM2 cluster mode, `ufw`/SSH hardening, `sysctl`, swap & disk hygiene | Hardening bare-metal/VPS Linux servers or non-Docker deployments |
-| [04-CICD-GITHUB-GITLAB-ZERO-DOWNTIME.md](references/04-CICD-GITHUB-GITLAB-ZERO-DOWNTIME.md) | Build-once promote-everywhere CI/CD, GitHub/GitLab pipelines, blue-green & rollback wiring | Building zero-downtime CI/CD deployment workflows |
-| [05-KUBERNETES-TERRAFORM-IAC.md](references/05-KUBERNETES-TERRAFORM-IAC.md) | K8s Deployments, probes, PDB/HPA, network policies, Terraform state & read-only `plan` drift | Provisioning Kubernetes manifests, Helm charts, or Terraform IaC |
-| [06-OBSERVABILITY-PROMETHEUS-LOKI-OTEL.md](references/06-OBSERVABILITY-PROMETHEUS-LOKI-OTEL.md) | Provisioning Prometheus, Loki, Tempo, OTel Collector & Grafana stack containers | Deploying or sizing the self-hosted monitoring infrastructure |
-| [07-BACKUP-DR-AND-INCIDENT-RUNBOOKS.md](references/07-BACKUP-DR-AND-INCIDENT-RUNBOOKS.md) | 3-2-1-1-0 encrypted DB backup pipelines, offsite WORM sync, ops incident triage | Setting up automated database backup infrastructure & storage |
+| [04-CICD-GITHUB-GITLAB-ZERO-DOWNTIME.md](references/04-CICD-GITHUB-GITLAB-ZERO-DOWNTIME.md) | Build-once CI/CD for GitHub Actions, deploy and rollback by digest, GitLab mapping, zero-downtime limits | Building CI/CD deployment workflows |
+| [05-KUBERNETES-TERRAFORM-IAC.md](references/05-KUBERNETES-TERRAFORM-IAC.md) | K8s Deployment, probes, PDB/HPA, NetworkPolicy, Terraform state locking & saved-plan gate | Writing Kubernetes manifests or gating Terraform changes (no Helm or provider modules) |
+| [06-OBSERVABILITY-PROMETHEUS-LOKI-OTEL.md](references/06-OBSERVABILITY-PROMETHEUS-LOKI-OTEL.md) | Structured log fields and Prometheus alert rules (no stack containers templated) | Adding baseline alert rules to an existing monitoring stack |
+| [07-BACKUP-DR-AND-INCIDENT-RUNBOOKS.md](references/07-BACKUP-DR-AND-INCIDENT-RUNBOOKS.md) | Encrypted DB backup with verified offsite copy, restore check, ops incident triage | Setting up automated database backup infrastructure & storage |
 | [08-BOUNDED-EXEC-AND-WATCHDOG.md](references/08-BOUNDED-EXEC-AND-WATCHDOG.md) | Hard wall-clock timeouts, idle no-output watchdogs (`bounded_exec.py`), SSH keepalives & exact-PID tree kill | Running long/blocking scripts, SSH/Docker commands, or preventing hung jobs |
 | [OWASP_Docker_Security_Cheat_Sheet.md](references/vendor/OWASP_Docker_Security_Cheat_Sheet.md) | Vendored OWASP Docker container security rules | Deep container capability, seccomp, and daemon security review |
 | [OWASP_CI_CD_Security_Cheat_Sheet.md](references/vendor/OWASP_CI_CD_Security_Cheat_Sheet.md) | Vendored OWASP CI/CD pipeline hardening | Hardening runners, artifacts, and pipeline permissions |
@@ -55,6 +55,8 @@ Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the ac
 ---
 
 ## 2. Deterministic Hardening Verification
+
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-ops/scripts/..."`, and keep data paths relative to the project.
 
 ```powershell
 python shadow-ops/scripts/ops_hardening_verifier.py --self-test

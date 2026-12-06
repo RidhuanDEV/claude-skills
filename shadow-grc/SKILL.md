@@ -35,6 +35,8 @@ Record assessment jurisdiction, date, control owner and evidence period. A polic
 
 ## 2. Deterministic Assurance Engine
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-grc/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-grc/scripts/grc_assurance_engine.py" --self-test
 python "shadow-grc/scripts/grc_assurance_engine.py" --assess-cobit path/to/cobit_scores.json

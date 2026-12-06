@@ -344,6 +344,7 @@ def main() -> int:
     if args.acceptance_suite:
         out_dir = SKILL_ROOT / "output"
         summary = run_acceptance_suite(out_dir)
+        out_dir = Path(summary["output_root"])  # a fresh sibling when the previous run's folder was kept
         print(json.dumps({
             "suite": summary["suite"],
             "total_tests": summary["total_tests"],

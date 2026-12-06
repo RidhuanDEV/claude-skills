@@ -146,75 +146,7 @@ allowed-tools: Read Write Edit Glob Grep
 
 ## Rhythm & Structure
 
-### Rule of Three Overuse
-
-- **The pattern:** every idea forced into a group of three to sound complete: "innovation, inspiration, and insights".
-- **Why it reads as AI:** real lists have the number of items the content requires. A forced trio is a rhythm tell, and it appears across every section at once.
-- **Before:**
-  > Attendees can expect keynote sessions, panel discussions, and networking opportunities. They'll leave with innovation, inspiration, and industry insights.
-- **After:**
-  > The event includes talks, panels, and time for informal networking between sessions.
-- **Rule:** R-05 (page structure), R-36.
-
-### Negative Parallelism and Tailing Negations
-
-- **The pattern:** "It's not just X, it's Y", "Not only X, but also Y", and clipped fragments tacked on as emphasis: "no guessing", "no wasted motion".
-- **Why it reads as AI:** the construction is a formula the model reaches for to sound emphatic, whether or not the emphasis is earned.
-- **Before:**
-  > It's not just a dashboard, it's a command center. The options come from the selected item, no guessing.
-- **After:**
-  > The dashboard shows the data you select. The options come from the selected item without forcing you to guess.
-- **Rule:** R-36.
-
-### Aphorism Formulas
-
-- **The pattern:** "X is the language of Y", "X is the currency of Z", "X is not a tool but a mirror", "Efficiency becomes a trap when".
-- **Why it reads as AI:** a reusable formula that sounds profound without adding precision. It gestures at a point instead of stating it.
-- **Before:**
-  > Symmetry is the language of trust. Efficiency becomes a trap when teams forget the human layer.
-- **After:**
-  > Symmetric layouts feel more predictable to users. Teams can over-optimize workflows and miss how people actually work.
-- **Rule:** R-36.
-
-### Staccato Drama
-
-- **The pattern:** a run of short declarative fragments to manufacture a punchline: "It had no preference. No prior. No nostalgia."
-- **Why it reads as AI:** one short sentence for emphasis is fine; a run of them sounds engineered. The rhythm is even, the effect is theatrical.
-- **Before:**
-  > Then the old rules were gone. No templates. No defaults. No safety.
-- **After:**
-  > The old rules no longer applied, and every page had to be designed from scratch.
-- **Rule:** R-36.
-
-### Theatrical Takeaways
-
-- **The pattern:** dramatic single-line coaching commands and conclusion-labeling: "Read that again.", "Let that sink in.", "The message is clear:", "That distinction matters.", "The takeaway is simple:", "Here is the bottom line:".
-- **Why it reads as AI:** it directs the reader how to feel or react to an ordinary statement instead of letting the claim stand on its own evidence. It is stage direction pretending to be copywriting.
-- **Before:**
-  > Automated rollbacks cut customer downtime by 40%. Read that again. Let that sink in.
-- **After:**
-  > Automated rollbacks cut customer downtime by 40%.
-- **Rule:** R-36.
-
-### Synonym Cycling
-
-- **The pattern:** swapping synonyms to avoid repeating a word: "the protagonist faces a challenge, the main character must adapt, the central figure persists".
-- **Why it reads as AI:** models rewrite to dodge repetition penalties. Human writers repeat the clearest word when it is clearest.
-- **Before:**
-  > The checkout is fast. The process is quick. The flow is speedy.
-- **After:**
-  > The checkout is fast. Everything happens in three clicks.
-- **Rule:** R-36.
-
-### False Ranges
-
-- **The pattern:** "from X to Y" where X and Y are not on a meaningful scale: "from onboarding to scale", "from first click to final invoice, and everything in between".
-- **Why it reads as AI:** the range is an impressive-sounding frame that covers nothing specific.
-- **Before:**
-  > From first touch to final invoice, and everything in between.
-- **After:**
-  > Handles quotes, invoices, and payment reminders.
-- **Rule:** R-36.
+For long-form prose, load [references/RHYTHM-PATTERNS.md](references/RHYTHM-PATTERNS.md): Rule of Three Overuse, Negative Parallelism and Tailing Negations, Aphorism Formulas, Staccato Drama, Theatrical Takeaways, Synonym Cycling, False Ranges.
 
 ## Honesty & Evidence
 
@@ -250,100 +182,11 @@ allowed-tools: Read Write Edit Glob Grep
 
 ## Hygiene & Markdown
 
-### Em Dashes
+No em dashes in copy you author (R-02). For editing or auditing text, load [references/HYGIENE-PATTERNS.md](references/HYGIENE-PATTERNS.md): Em Dashes, Boldface Overuse, Excessive Quotation Marks, Inline-Header Lists, Title Case in List Elements, Emojis in Headings, Filler Phrases, Excessive Hedging.
 
-- **The pattern:** the em dash character (`—`) used as an aside or connector: *"institutions — not the people — continue"*.
-- **Why it reads as AI:** it is one of the most reliable AI tells, and the core bans it outright.
-- **Rule:** R-02 forbids the em dash in any text. Replace each one, in rough order of preference: a period (start a new sentence), a comma (a tight aside), a colon (introduce an explanation), parentheses (a true aside), or restructure the sentence. Also catch spaced em dashes (` — `) and double hyphens (` -- `) used the same way.
-- **Before:**
-  > The policy — announced without warning — affects thousands of workers.
-- **After:**
-  > The policy, announced without warning, affects thousands of workers.
-- **Before:**
-  > You don't say "Netherlands, Europe" as an address — yet this mislabeling continues.
-- **After:**
-  > You don't say "Netherlands, Europe" as an address, yet this mislabeling continues.
-- **False positive:** many editors and journalists use em dashes deliberately. On its own an em dash is not proof of AI. It counts when it sits in a cluster with other tells (R-02 still bans it in output, but do not rewrite the user's deliberate style without saying so).
-- **Voice sample:** if the user provides a writing sample that uses em dashes, that sample is a direction rather than agent copy. Surface it the way R-37 says (name the character, name the rule, ask), then match the sample's frequency only if the owner keeps it. Never keep or cut them silently.
+## Bahasa Indonesia
 
-### Boldface Overuse
-
-- **The pattern:** every key term bolded mechanically: **"OKRs**, **KPIs**, **BMC**".
-- **Why it reads as AI:** emphasis everywhere is emphasis nowhere. The page shouts at the reader.
-- **Before:**
-  > It blends **OKRs**, **KPIs**, and **visual strategy tools** for planning.
-- **After:**
-  > It blends OKRs, KPIs, and visual strategy tools for planning.
-- **Rule:** R-36.
-- **Carve-out:** the structural labels inside the antislop rules themselves (the `**FORBIDDEN**` / `**REQUIRED**` markers in `antislop.md`) are documentation conventions, not the mechanical bold-every-key-term pattern above, and are exempt.
-
-### Excessive Quotation Marks
-
-- **The pattern:** long text studded with quotation marks: quoting words that do not need quoting, scare quotes around ordinary terms, and quotes used as a default for emphasis or hedging. The page reads quoted rather than written.
-- **Why it reads as AI:** models reach for quotation marks as a default way to add distance, irony, or emphasis without writing it into the sentence. Dense quoting is a reliable machine tell in longer text.
-- **Before:**
-  > The "solution" "streamlines" your "workflow" so you can "focus" on "what matters."
-- **After:**
-  > The solution streamlines your workflow so you can focus on what matters.
-- **Rule:** R-36.
-- **Not a ban:** dialogue, short stories, quoted real sources, and titles of works keep their quotes. The tell is quotes doing the work the sentence should do. One scare quote used once for a real reason is fine; a cluster of them is not. Minimize, do not strip quotes that carry meaning.
-
-### Inline-Header Lists
-
-- **The pattern:** list items that start with a bolded header followed by a colon: "- **User Experience:** The UX has been improved".
-- **Why it reads as AI:** the header restates what the item already says. It is a formatting habit, not a structure.
-- **Before:**
-  > - **User Experience:** The interface is easier to use.
-  > - **Performance:** Load times are faster.
-  > - **Security:** Data is encrypted.
-- **After:**
-  > The update improves the interface, speeds up load times, and encrypts data in transit.
-- **Rule:** R-36.
-- **Carve-out:** the `- **Tell:**` / `- **Why:**` / `- **Fix:**` headers that structure every antislop skill entry are a documentation convention, not the header-restates-the-item habit above, and are exempt.
-
-### Title Case in List Elements
-
-- **The pattern:** capitalizing every word in bullet items, feature cards, or body list entries: "- Comprehensive Security Audits Across All Repositories".
-- **Why it reads as AI:** models default to title case for list elements and short blocks to make them feel official. Sentence case is easier to read and sounds like a human wrote it.
-- **Before:**
-  > - Comprehensive Security Audits Across All Repositories
-  > - Instant Notifications Delivered Right To Your Team's Slack Channel
-- **After:**
-  > - Comprehensive security audits across all repositories
-  > - Instant notifications delivered to your team's Slack channel
-- **Rule:** R-36.
-- **Not a ban:** proper nouns, acronyms, and genuine publication titles keep their capitalization. The tell is capitalizing every word in a regular list item or feature bullet.
-
-### Emojis in Headings
-
-- **The pattern:** decoration emojis leading headings or bullets: 🚀 Launch, 💡 Key insight, ✅ Next steps.
-- **Why it reads as AI:** the emoji carries no information. It decorates instead of communicating.
-- **Before:**
-  > 🚀 **Launch Phase:** The product ships in Q3
-  > 💡 **Key Insight:** Users prefer simple pricing
-- **After:**
-  > The product ships in Q3. User research showed a preference for simple pricing.
-- **Rule:** R-36.
-
-### Filler Phrases
-
-- **The pattern:** "In order to" for "to", "Due to the fact that" for "because", "At this point in time" for "now", "It is important to note that" for nothing.
-- **Why it reads as AI:** filler inflates the sentence without adding meaning. It is padding a model adds to sound formal.
-- **Before:**
-  > In order to achieve this goal, it is important to note that we need more data.
-- **After:**
-  > To reach this goal, we need more data.
-- **Rule:** R-36.
-
-### Excessive Hedging
-
-- **The pattern:** multiple qualifiers stacked on one claim: "could potentially possibly", "may perhaps".
-- **Why it reads as AI:** hedging everywhere makes the text sound evasive. One qualifier does the work.
-- **Before:**
-  > This could potentially possibly be the reason the feature went unused.
-- **After:**
-  > This may be why the feature went unused.
-- **Rule:** R-36.
+For Indonesian copy, load [references/INDONESIAN-COPY.md](references/INDONESIAN-COPY.md) before rewriting. The English word lists do not cover it.
 
 ## What NOT to flag
 
@@ -407,4 +250,11 @@ Run these alongside the core Delivery Gate when the task is copy work. Every lin
 - [ ] Voice present: the copy has a real voice (the user's sample or a clearly chosen tone), not a sterile default (R-37)
 - [ ] Read aloud: the copy sounds like a person wrote it, not like a model padded it
 
-> **Evaluation Suite:** [evaluations.md](evaluations.md)
+## Reference Guide
+
+| Topic | Load Reference |
+| :--- | :--- |
+| Rhythm and structure of long prose | [references/RHYTHM-PATTERNS.md](references/RHYTHM-PATTERNS.md) |
+| Hygiene, punctuation and Markdown | [references/HYGIENE-PATTERNS.md](references/HYGIENE-PATTERNS.md) |
+| Copy in Bahasa Indonesia | [references/INDONESIAN-COPY.md](references/INDONESIAN-COPY.md) |
+| Evaluation suite | [evaluations.md](evaluations.md) |

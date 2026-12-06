@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shadow-monarch" / "scripts"))
 import skill_retrieval
 import skill_router
-from compare_skill_trigger_routing import apply_adjudications
+from compare_skill_trigger_routing import apply_adjudications, pooled_gate, score_route, wilson_lower
 
 
 class SkillTriggerRoutingTests(unittest.TestCase):
@@ -116,7 +117,7 @@ class SkillTriggerRoutingTests(unittest.TestCase):
         rules = [{"skill": name, "include": re.compile("never-routes"),
                   "exclude": re.compile("Dockerfile")} for name in names]
         with patch.object(skill_router, "retrieve", return_value=ranked), \
-                patch.object(skill_router, "ROUTING_RULES", rules):
+                patch.object(skill_router, "choose_owner", return_value=None),                 patch.object(skill_router, "ROUTING_RULES", rules):
             route = skill_router.route_prompt("Review the Dockerfile for the native <dialog> storefront bundle.")
         self.assertEqual(route["retrieval_candidates"], [])
         self.assertNotIn("modern-web-guidance", route["always_on_ui_skills"])
@@ -361,6 +362,79 @@ class SkillTriggerRoutingTests(unittest.TestCase):
             "The service shows a missing CSS custom property. Check the container query fallback.",
         ):
             self.assertNotEqual(skill_router.route_prompt(prompt)["routing_decision"]["primary_source"], "fallback", prompt)
+
+
+class AcceptanceGateTests(unittest.TestCase):
+    """The pooled gate must pass a good router and fail a bad one; a gate that cannot fail proves nothing."""
+
+    @staticmethod
+    def totals(correct, positives, right_predictions, predicted, quiet, near_misses):
+        return Counter(correct_positives=correct, positives=positives, correct_predictions=right_predictions,
+                       predicted=predicted, quiet_near_misses=quiet, near_misses=near_misses)
+
+    @staticmethod
+    def skills(recalls):
+        return {name: {"recall": recall} for name, recall in recalls.items()}
+
+    def test_wilson_lower_bound_is_conservative_and_handles_edges(self):
+        self.assertEqual(wilson_lower(0, 0), 0.0)
+        self.assertAlmostEqual(wilson_lower(6, 6), 0.610, places=2)  # a perfect small sample still proves little
+        self.assertAlmostEqual(wilson_lower(307, 354), 0.828, places=2)
+        self.assertLess(wilson_lower(5, 6), wilson_lower(50, 60))  # the same rate, a smaller sample, a lower bound
+        self.assertLessEqual(wilson_lower(354, 354), 1.0)
+
+    def test_good_router_passes_and_each_check_can_fail_alone(self):
+        good = self.totals(307, 354, 307, 340, 117, 118)
+        fine = self.skills({"a": 0.83, "b": 1.0, "c": 0.5})
+        self.assertTrue(pooled_gate(good, fine)["passed"])
+        cases = {
+            "recall": (self.totals(250, 354, 250, 280, 117, 118), fine, "recall_lower_bound"),
+            "precision": (self.totals(307, 354, 307, 420, 117, 118), fine, "precision_lower_bound"),
+            "specificity": (self.totals(307, 354, 307, 340, 100, 118), fine, "specificity_lower_bound"),
+            "collapsed skill": (good, self.skills({"a": 1.0, "b": 0.33}), "no_collapsed_skill"),
+        }
+        for label, (totals, by_skill, check) in cases.items():
+            with self.subTest(label):
+                result = pooled_gate(totals, by_skill)
+                self.assertFalse(result["passed"])
+                self.assertFalse(result["checks"][check]["met"])
+                self.assertEqual([name for name, item in result["checks"].items() if not item["met"]], [check])
+
+    def test_a_router_that_always_answers_the_orchestrator_fails_the_gate(self):
+        skills = ("shadow-db", "shadow-api", "shadow-test")
+        cases = [{"id": f"{skill}-{n}", "expected_primary": skill, "language": "en", "prompt": f"{skill} request {n}"}
+                 for skill in skills for n in range(6)]
+        cases += [{"id": f"{skill}-near", "expected_primary": None, "language": "en", "prompt": f"{skill} lookalike", "exclude": [skill]}
+                  for skill in skills]
+        fallback = {"companion_skills": [], "always_on_ui_skills": [],
+                    "routing_decision": {"primary_skill": "shadow-monarch", "primary_source": "fallback"}}
+        result = score_route(lambda prompt: fallback, cases, set(skills))
+        self.assertFalse(result["passed"])
+        self.assertFalse(result["gate"]["checks"]["recall_lower_bound"]["met"])
+        self.assertEqual(result["gate"]["checks"]["no_collapsed_skill"]["collapsed"], sorted(skills))
+
+        def perfect(prompt):
+            owner = prompt.split()[0]
+            return {"companion_skills": [], "always_on_ui_skills": [],
+                    "routing_decision": {"primary_skill": owner, "primary_source": "model_selected"}}
+        # An oracle that also answers the lookalikes with the excluded skill is wrong on specificity, not on recall.
+        wrong_on_lookalikes = score_route(perfect, cases, set(skills))
+        self.assertEqual(wrong_on_lookalikes["primary_recall"], 1.0)
+        self.assertEqual(wrong_on_lookalikes["near_miss_specificity"], 0.0)
+        self.assertFalse(wrong_on_lookalikes["gate"]["checks"]["specificity_lower_bound"]["met"])
+
+    def test_a_small_lucky_sample_does_not_pass_on_its_raw_rate(self):
+        """84% of 50 looks like it clears 80%, but sampling luck alone could explain it; the lower bound refuses."""
+        small = self.totals(42, 50, 42, 48, 20, 20)
+        self.assertGreaterEqual(42 / 50, 0.80)
+        result = pooled_gate(small, self.skills({"a": 1.0}))
+        self.assertFalse(result["checks"]["recall_lower_bound"]["met"])
+        self.assertFalse(result["passed"])
+        large = self.totals(420, 500, 420, 480, 118, 118)  # the same 84% on ten times the evidence
+        self.assertTrue(pooled_gate(large, self.skills({"a": 1.0}))["checks"]["recall_lower_bound"]["met"])
+
+    def test_empty_input_never_passes(self):
+        self.assertFalse(pooled_gate(Counter(), {})["passed"])
 
 
 if __name__ == "__main__":

@@ -88,7 +88,7 @@ A SaaS platform puts an unsubscribe link in the footer that executes `UPDATE use
 - **RIGHT:** Always intersect `consent_granted AND NOT suppressed(hmac(email))` at enqueue AND worker dispatch time.
 
 ## 9. Testing & Verification
-- Run `python shadow-email/scripts/email_deliverability_verifier.py --check-headers <headers.json>` for both a marketing fixture (must pass with RFC 8058 headers) and an OTP fixture (must fail if one-click unsubscribe is accidentally attached).
+- Run `python shadow-email/scripts/email_deliverability_verifier.py --check-rfc8058 <message.json>` for both a marketing fixture (must pass with RFC 8058 headers) and an OTP fixture (must fail if one-click unsubscribe is accidentally attached).
 - Verify `GET /unsubscribe/:token` returns `200` with zero DB writes, while `POST /unsubscribe/:token` with `List-Unsubscribe=One-Click` writes suppression synchronously and is idempotent on repeat calls.
 
 ## 10. Operational Considerations

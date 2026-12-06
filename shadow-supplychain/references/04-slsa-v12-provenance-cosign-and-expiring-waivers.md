@@ -18,7 +18,7 @@ Enforce cryptographic **end-to-end artifact integrity** using the **SLSA v1.2 Co
 - **Strict Offline / Unreachable Honesty:** When Rekor, Sigstore Fulcio, or vulnerability feeds are unreachable in an air-gapped network, record **`OFFLINE`** or **`NOT_RUN`** — **NEVER** synthesize a fake `VERIFIED` receipt!
 - **Expiring Signed CVE Waivers (Zero Permanent Ignores!):**
   - Every temporary vulnerability exception MUST specify `cve_id`, `purl`, `scope`, `reason`, `compensating_control`, `owner`, `expires_on` (`YYYY-MM-DD`), and `signed_approval_ref`.
-  - Compare `expires_on >= --as-of-date` (expiry day inclusive). An expired waiver immediately **FAILS** the release gate!
+  - Compare `expires_on` with the assessment date: today in UTC by default (expiry day inclusive). An expired waiver immediately **FAILS** the release gate!
   - Note: Date validity alone grants NO authority — verify the organization's signed exception record, subject, scope, and owner separately!
 
 ## 4. Architecture & Implementation
@@ -50,8 +50,7 @@ python "shadow-supplychain/scripts/supplychain_sbom_gate.py" `
   --verify manifest.json `
   --policy consumer-policy.json `
   --artifact release.bin `
-  --receipt verifier-result.json `
-  --as-of-date 2026-11-23
+  --receipt verifier-result.json
 ```
 
 ```json
@@ -86,7 +85,7 @@ A release pipeline checked only that `release.tar.gz` existed and carried a prod
 - **WRONG:** Allowing any certificate from `https://token.actions.githubusercontent.com` without pinning `--certificate-identity-regexp` to your exact organization, repository, workflow file, and `refs/tags/v*` (any attacker with a free GitHub account can sign a malicious artifact with GitHub's OIDC issuer!).
   **RIGHT:** Bind ALL FOUR `trusted_builds` fields (`issuer`, `builder_id`, `build_type`, `verifier`) to your exact release workflow identity!
 - **WRONG:** Hardcoding today's clock inside a waiver audit test or granting permanent undated CVE ignores.
-  **RIGHT:** Pass an explicit `--as-of-date YYYY-MM-DD` and enforce finite expiry + signed approval reference on every waiver.
+  **RIGHT:** Use the gate's UTC clock for releases, inject the clock in tests, keep `--as-of-date` for reproducing past analysis (`ANALYSIS_ONLY`), and enforce finite expiry + signed approval reference on every waiver.
 
 ## 9. Testing & Verification
 - Run `python shadow-supplychain/scripts/supplychain_sbom_gate.py --self-test` and `python -m unittest discover -s shadow-supplychain/tests -v` (`test_supplychain_cli.py` exercises valid binding, swapped bytes, untrusted issuer/builder pairing, missing receipt, offline status, and expired waivers!).

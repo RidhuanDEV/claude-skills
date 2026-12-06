@@ -48,6 +48,8 @@ Read [`methodologies/SCIENTIFIC-DEBUGGING-AND-FAULT-TREES.md`](methodologies/SCI
 - **Must-Reject Condition:** Any report claiming root cause from a single coincidental log line, repeating symptom as root cause, leaking unredacted credentials/DSNs, or missing failing-before evidence is **BLOCKED** by `debug_hypothesis_gate.py`.
 - Log/config/code diagnosis is `L0_READ_ONLY`; minimal local reproduction tests are bounded `L1_SAFE_VERIFICATION`. Debugging NEVER authorizes `L3` stress/load testing (`/shadow-perf`) or `L4` staging/production mutations without explicit 7-part approval (`shadow-monarch/scripts/execution_approval_gate.py`).
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-debug/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-debug/scripts/debug_hypothesis_gate.py" --self-test
 python "shadow-debug/scripts/debug_hypothesis_gate.py" --validate-report path/to/debug-report.json

@@ -18,6 +18,8 @@ Use this skill whenever the **Monarch** builds or troubleshoots production LLM f
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, zero LLM API calls) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-ai-eng/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-ai-eng/scripts/ai_runtime_verifier.py" --self-test
 python "shadow-ai-eng/scripts/ai_runtime_verifier.py" --check-tool-spec path/to/tools.json

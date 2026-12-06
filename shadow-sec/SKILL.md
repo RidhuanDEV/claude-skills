@@ -18,6 +18,8 @@ Use this skill for STRIDE, AppSec reviews, security hardening, CVE reachability,
 ## 2. Deterministic Verification CLI & Scenario Benchmarks
 
 Run offline checks (`L0`/`L1`, zero outbound network calls) before claiming `VERIFIED-LOCAL`:
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-sec/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-sec/scripts/appsec_control_verifier.py" --self-test
 python "shadow-sec/scripts/appsec_control_verifier.py" --check-security-headers path/to/headers.json

@@ -18,7 +18,16 @@ description: "Use when modeling business invariants, state transitions, aggregat
 
 ## 2. 6-Step Domain Modeling Playbook & Verifier
 
+1. **Decide applicability:** use aggregates only where fields must change together, approvals race, or sequences are regulated; otherwise keep thin CRUD.
+2. **Fix the language and contexts:** write the glossary, name each bounded context, and list which contexts consume the record.
+3. **Catalog invariants:** give each rule an ID, owner and source; escalate conflicting policies instead of choosing one.
+4. **Draw the closed state machine:** list allowed transitions, actors and guards, including cancellation, reversal and backdating.
+5. **Set the consistency boundary:** one aggregate per transaction with version CAS and matching DB constraints; cross-context effects go through outbox events and an ACL.
+6. **Prove it:** test every allowed and forbidden transition, stale versions and cross-tenant access, then run the verifier.
+
 Read [`methodologies/DDD-BOUNDED-CONTEXTS-AND-AGGREGATES.md`](methodologies/DDD-BOUNDED-CONTEXTS-AND-AGGREGATES.md) and [`playbooks/INVARIANT-CATALOG-AND-STATE-SPEC.md`](playbooks/INVARIANT-CATALOG-AND-STATE-SPEC.md), then verify models offline (`L0`/`L1`):
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-domain/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-domain/scripts/domain_invariant_verifier.py" --self-test
 python "shadow-domain/scripts/domain_invariant_verifier.py" --verify-model path/to/domain_model.json

@@ -671,6 +671,9 @@ def main() -> int:
     p_fetch.add_argument("--peer-reviewed", choices=["true", "false"], default=None, help="Explicit peer-review status")
     p_fetch.add_argument("--filename", default=None, help="Optional local filename")
     p_fetch.add_argument("--expected-sha256", default=None, help="Trusted SHA-256 checksum for the downloaded bytes")
+    p_fetch.add_argument("--allow-local-staging", action="store_true",
+                         help="The user approved staging this untrusted download on THIS machine (it is not a quarantine; "
+                              "see shadow-monarch/reference/REMOTE-QUARANTINE-POLICY.md)")
 
     assess = sub.add_parser("assess", help="Check an archived reference against a pinned consumer version")
     assess.add_argument("manifest", type=Path)
@@ -700,6 +703,12 @@ def main() -> int:
         return 0 if result["all_safe"] else 1
 
     if args.cmd == "fetch":
+        if not args.allow_local_staging:
+            print("refused: this downloads an untrusted file onto the machine that holds your data, which is not a quarantine. "
+                  "Ask the user (interactive question) for approval, then repeat with --allow-local-staging; the result is "
+                  "LOCAL-UNQUARANTINED. Preferred: stage and verify through shadow-monarch/scripts/remote_quarantine.py.",
+                  file=sys.stderr)
+            return 3
         pr = None if args.peer_reviewed is None else (args.peer_reviewed == "true")
         try:
             res = download_and_verify_reference(

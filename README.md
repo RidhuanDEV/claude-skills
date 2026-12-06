@@ -117,10 +117,26 @@ cd claude-skills
 ```
 
 The script:
-1. copies every skill folder (all `*/SKILL.md`, currently 59) to each agent's user skill directory, replacing older copies:
+1. syncs every skill folder (all `*/SKILL.md`, currently 59) into each agent's user skill directory:
    `~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`, `~/.gemini/skills` and `~/.gemini/config/skills`;
 2. adds `shadow-monarch/GLOBAL.md` between marker comments to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
    `~/.gemini/GEMINI.md`, backing up each existing file first. Running it again updates the block instead of duplicating it.
+   Text outside the markers is never changed.
+
+**The sync is additive: it never deletes anything and never overwrites a file it cannot restore.**
+
+| Situation at the destination | What the installer does |
+|---|---|
+| Skill folder or file is missing | Adds it. |
+| File differs and the checkout copy is **newer** | Saves the previous copy under `~/.skill-sync-backups/<timestamp>/`, then updates it. |
+| File differs and the installed copy is **newer or edited by you** | Keeps your copy and prints `kept`. |
+| File exists only at the destination (yours, or no longer shipped) | Leaves it alone. |
+| Folder or file is a junction or symlink (for example from `install-codex.ps1`) | Skips it. The installer never writes through a link, so it cannot touch the checkout it points to. |
+| Install base resolves to a drive root such as `C:\` or `/c` | Refuses to run. |
+
+Preview a run with `./install.sh --dry-run` or `./install.ps1 -DryRun`; it writes nothing. To rehearse in a throw-away
+profile, set `SHADOW_PROFILE_ROOT` to an existing absolute directory; every target is then placed under it.
+To drop a skill folder you no longer want, delete it yourself.
 
 Both scripts honour `CLAUDE_CONFIG_DIR` and `CODEX_HOME` when you keep those folders somewhere else. Nothing in the repo
 assumes a particular drive, user name or checkout location.
@@ -154,8 +170,8 @@ plus how to compare with the skill turned off.
 ## Updating
 
 Codex junctions read this folder directly; re-run `install-codex.ps1` if you move the checkout.
-After pulling a new version: re-run the install script (Claude Code) and re-upload the zip (Claude apps; the uploaded
-copy does not update itself). If `GLOBAL.md` changed, paste it into your profile preferences again.
+After pulling a new version: re-run the install script (Claude Code). It updates older installed files, adds new ones, and
+keeps anything you edited. Then re-upload the zip (Claude apps; the uploaded copy does not update itself). If `GLOBAL.md` changed, paste it into your profile preferences again.
 
 ## Companion: GameDev skills for Roblox
 

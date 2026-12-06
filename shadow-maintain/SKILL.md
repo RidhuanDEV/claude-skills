@@ -51,6 +51,8 @@ After every `P0` or `P1` incident, generate `docs/incidents/RCA-YYYY-MM-DD-<slug
 
 **Rollback helper:** `python "shadow-maintain/scripts/rollback_decision.py" --assess incident.json` returns `AWAITING_APPROVAL` until the incident commander approves, and `BLOCKED_INCOMPATIBLE_SCHEMA` when a migration is not expand-only (`--self-test` for probes).
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-maintain/scripts/..."`, and keep data paths relative to the project.
+
 ## Reference Guide
 
 Load only the specific playbook matching your active post-production maintenance subtask:

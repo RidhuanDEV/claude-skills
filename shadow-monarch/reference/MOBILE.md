@@ -40,7 +40,7 @@ Unlike servers or desktop browsers, mobile apps deal with:
   must be public-scoped only; privileged secrets stay on your backend.
 - **Secure storage vs preferences**:
   - Store access/refresh tokens, biometric keys, and sensitive PII only in hardware-backed encrypted storage
-    (`Android Keystore` / `EncryptedSharedPreferences`, iOS `Keychain`, `flutter_secure_storage`, `expo-secure-store`).
+    (`Android Keystore`-backed encryption, iOS `Keychain`, `flutter_secure_storage`, `expo-secure-store`).
   - Plain `SharedPreferences` / `AsyncStorage` / `UserDefaults` are only for non-sensitive UI preferences (theme, locale).
 - **Transport & WebViews**: enforce HTTPS/TLS (certificate pinning only when rotation strategy is managed); restrict
   WebView JavaScript bridges and allowed domains; strip sensitive logs in release builds.

@@ -39,6 +39,8 @@ Read [`methodologies/WEBSOCKET-SSE-RESUMPTION-AND-BACKPRESSURE.md`](methodologie
 5. **Simulate Adversarial Disconnects:** Test 30-minute offline reconnect, duplicate frame delivery, token revocation mid-stream, and reverse-proxy idle timeout (`proxy_read_timeout` vs heartbeat ping).
 6. **Verify Observability & Runbook:** Track active connections, disconnect reasons, drop rates, zombie prunes, and reconnect storms with full-jitter exponential backoff + staggered shutdown drains.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-realtime/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-realtime/scripts/realtime_transport_verifier.py" --self-test
 python "shadow-realtime/scripts/realtime_transport_verifier.py" --verify-session path/to/session_spec.json

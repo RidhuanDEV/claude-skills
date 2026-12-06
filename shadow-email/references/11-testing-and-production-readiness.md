@@ -101,8 +101,8 @@ export async function waitForMailpitMessage(
 | Gate Check | Mandatory for Launch? | Verification Method |
 | --- | --- | --- |
 | **SPF `<= 10` lookups, DKIM 2048-bit aligned, DMARC published** | YES (Blocking) | `email_deliverability_verifier.py --check-dns` + live `dig TXT` |
-| **RFC 8058 headers present on marketing, absent on security OTP** | YES (Blocking) | `email_deliverability_verifier.py --check-headers` |
-| **Template `< 102 KB`, table-safe, `text/plain` companion, no scripts** | YES (Blocking) | `email_deliverability_verifier.py --check-template` |
+| **RFC 8058 headers present on marketing, absent on security OTP** | YES (Blocking) | `email_deliverability_verifier.py --check-rfc8058` |
+| **Template `< 102 KB`, table-safe, `text/plain` companion, no scripts** | YES (Blocking) | `email_deliverability_verifier.py --check-artifact` |
 | **Staging recipient guard active in non-prod** | YES (Blocking) | Automated integration test asserting non-allowlist reroutes to sink |
 | **Signed webhooks writing to `email_suppressions`** | YES (Blocking) | SES simulator / signed test webhook E2E |
 | **Google Postmaster Tools verified + DMARC `rua` ingesting** | YES (Blocking for bulk) | Postmaster domain verification DNS TXT + first `rua` receipt |

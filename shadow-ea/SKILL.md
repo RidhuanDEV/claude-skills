@@ -27,6 +27,8 @@ Integrates with [`shadow-monarch/reference/CONSULTING-INTELLIGENCE-CORE.md`](../
 
 ## 2. Deterministic EA Portfolio & SPBE Validator
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-ea/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-ea/scripts/ea_portfolio_engine.py" --self-test
 python "shadow-ea/scripts/ea_portfolio_engine.py" --analyze-portfolio path/to/portfolio.json

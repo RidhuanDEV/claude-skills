@@ -42,6 +42,8 @@ Read [`methodologies/CHARACTERIZATION-AND-SEMANTIC-EQUIVALENCE.md`](methodologie
 7. **Verify Semantic Equivalence:** Re-run characterization tests (`exit 0` AFTER), adjacent contract tests, `refactor_characterization_gate.py`, and `shadow_gate.py`.
 8. **Report Proof:** Output Invariant Ledger, diff scope, dead code removed, characterization exit codes, and residual risks.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-refactor/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-refactor/scripts/refactor_characterization_gate.py" --self-test
 python "shadow-refactor/scripts/refactor_characterization_gate.py" --verify-plan path/to/refactor-plan.json

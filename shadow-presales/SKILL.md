@@ -30,6 +30,8 @@ Integrates with the shared foundation [`shadow-monarch/reference/CONSULTING-INTE
 
 ## 2. Deterministic Calculator & Verification Gate
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-presales/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-presales/scripts/presales_commercial_engine.py" --self-test
 python "shadow-presales/scripts/presales_commercial_engine.py" --size-capacity path/to/workload.json

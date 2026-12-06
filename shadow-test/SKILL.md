@@ -47,6 +47,8 @@ Load ONLY the 1–2 modular playbooks needed for the active testing subtask:
 
 ## 3. Deterministic Test Hygiene Verification
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-test/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python shadow-test/scripts/suite_hygiene_verifier.py --self-test
 python shadow-test/scripts/suite_hygiene_verifier.py --check-test-suite path/to/test_hygiene_manifest.json

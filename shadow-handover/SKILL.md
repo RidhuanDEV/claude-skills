@@ -70,4 +70,6 @@ Load only the specific playbook matching your active client handover subtask:
 | Deterministic Artifact Digest & Receipt Presence Checker | [scripts/check_receipt.py](scripts/check_receipt.py) (`python shadow-handover/scripts/check_receipt.py ARTIFACT RECEIPT.json`) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-handover/scripts/..."`, and keep data paths relative to the project.
+
 Do not load unrelated references unnecessarily.

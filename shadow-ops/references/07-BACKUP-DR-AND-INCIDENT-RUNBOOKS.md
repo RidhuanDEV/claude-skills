@@ -1,53 +1,64 @@
-# 07 — 3-2-1 Automated Database Backups, Disaster Recovery & Incident Runbooks
+# 07 — Encrypted Offsite Database Backups, Disaster Recovery & Incident Runbooks
 
 ---
 
-## 1. Automated Encrypted Database Backup Script (`backup-db.sh`)
+## 1. Encrypted offsite database backup (`backup-db.sh`)
 
-Supports PostgreSQL (`pg_dump -Fc`) and MySQL (`mysqldump --single-transaction`) with SHA-256 checksum, local retention rotation, and offsite S3/R2/MinIO upload via `rclone` or `aws s3`:
+PostgreSQL (`pg_dump -Fc`) or MySQL (`mysqldump --single-transaction`), encrypted in a pipe with `age`, uploaded with `rclone`, read back from the remote and compared, and only then pruned locally. The dump never touches disk in plaintext.
+
+- `AGE_RECIPIENT` is a public key. Keep the private key off the database host and outside the backup bucket.
+- Database passwords come from `PGPASSFILE` or a MySQL option file (mode `600`), not from the command line.
+- `REMOTE` is an rclone path, for example `offsite:db-backups/app`. Use credentials that can write but not delete.
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
-BACKUP_DIR="/var/backups/database"
-TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-DB_ENGINE="${DB_ENGINE:-postgres}" # postgres | mysql
-DB_NAME="${DB_NAME:-app_prod}"
+: "${DB_ENGINE:?postgres or mysql}" "${DB_NAME:?}" "${AGE_RECIPIENT:?}" "${REMOTE:?}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/database}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
+[[ "$DB_NAME" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "CRITICAL: unsafe DB_NAME" >&2; exit 2; }
+[[ "$RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]] || { echo "CRITICAL: bad RETENTION_DAYS" >&2; exit 2; }
+
+dump() {
+  case "$DB_ENGINE" in
+    postgres) pg_dump -h "${DB_HOST:-127.0.0.1}" -p "${DB_PORT:-5432}" -U "${DB_USER:-postgres}" -w -Fc --no-owner --no-acl "$DB_NAME" ;;
+    mysql) mysqldump --defaults-extra-file="${MYSQL_OPTION_FILE:?}" --single-transaction --routines --triggers --events "$DB_NAME" ;;
+    *) echo "CRITICAL: unknown DB_ENGINE $DB_ENGINE" >&2; return 2 ;;
+  esac
+}
 
 mkdir -p "$BACKUP_DIR"
+cd "$BACKUP_DIR"
+FILE="${DB_NAME}_$(date -u +%Y%m%dT%H%M%SZ).${DB_ENGINE}.age"
+trap 'rm -f "$FILE.partial"' EXIT
 
-if [ "$DB_ENGINE" = "postgres" ]; then
-  OUT_FILE="$BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.dump"
-  PGPASSWORD="${DB_PASSWORD}" pg_dump \
-    -h "${DB_HOST:-127.0.0.1}" \
-    -p "${DB_PORT:-5432}" \
-    -U "${DB_USER:-postgres}" \
-    -Fc --no-owner --no-acl \
-    "$DB_NAME" > "$OUT_FILE"
-elif [ "$DB_ENGINE" = "mysql" ]; then
-  OUT_FILE="$BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.sql.gz"
-  MYSQL_PWD="${DB_PASSWORD}" mysqldump \
-    -h "${DB_HOST:-127.0.0.1}" \
-    -P "${DB_PORT:-3306}" \
-    -u "${DB_USER:-root}" \
-    --single-transaction --routines --triggers --events \
-    "$DB_NAME" | gzip -9 > "$OUT_FILE"
-fi
+dump | age -r "$AGE_RECIPIENT" > "$FILE.partial"
+[ -s "$FILE.partial" ] || { echo "CRITICAL: empty backup" >&2; exit 1; }
+mv "$FILE.partial" "$FILE"
+sha256sum "$FILE" > "$FILE.sha256"
 
-# Verify non-empty backup & generate SHA-256 checksum
-if [ ! -s "$OUT_FILE" ]; then
-  echo "CRITICAL: Backup file $OUT_FILE is 0 bytes!" >&2
-  rm -f "$OUT_FILE"
-  exit 1
-fi
-sha256sum "$OUT_FILE" > "${OUT_FILE}.sha256"
+rclone copyto --immutable "$FILE" "$REMOTE/$FILE"
+rclone copyto --immutable "$FILE.sha256" "$REMOTE/$FILE.sha256"
+LOCAL_SUM="$(cut -d' ' -f1 < "$FILE.sha256")"
+REMOTE_SUM="$(rclone cat "$REMOTE/$FILE" | sha256sum | cut -d' ' -f1)"
+[ "$LOCAL_SUM" = "$REMOTE_SUM" ] || { echo "CRITICAL: offsite copy differs" >&2; exit 1; }
 
-# Prune local backups older than RETENTION_DAYS
-find "$BACKUP_DIR" -type f -mtime +"$RETENTION_DAYS" -delete
-echo "Backup completed successfully: $OUT_FILE"
+find "$BACKUP_DIR" -maxdepth 1 -type f \( -name "${DB_NAME}_*.age" -o -name "${DB_NAME}_*.age.sha256" \) \
+  -mtime +"$RETENTION_DAYS" -delete
+echo "BACKUP_OK $FILE"
 ```
+
+**What this does not prove.** A matching checksum shows the encrypted file arrived, not that it restores. On a separate restore host, at least monthly:
+
+```bash
+rclone copy "$REMOTE" . --include "$FILE" --include "$FILE.sha256"
+sha256sum -c "$FILE.sha256"
+age -d -i "$AGE_IDENTITY_FILE" "$FILE" | pg_restore --list > /dev/null   # decrypts and reads the archive index
+```
+
+Then restore into an isolated database and record RPO/RTO with `/shadow-resilience`. Remote retention, object lock (WORM) and alerts on a missing `BACKUP_OK` are configured at the storage provider and scheduler; this script does not set them.
 
 ---
 

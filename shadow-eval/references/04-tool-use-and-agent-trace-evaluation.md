@@ -88,7 +88,7 @@ A finance support agent had `read_invoice` and `issue_refund` MCP tools. Under a
 - Store redacted JSONL execution traces for every failing eval case so engineers can replay the exact tool call sequence without guessing why the agent derailed.
 
 ## 11. Authoritative References
-- OWASP Top 10 for LLM Applications 2026 — `LLM01:2026`, `LLM03:2026`, `LLM06:2026`, `LLM10:2026` (`https://raw.githubusercontent.com/GenAI-Security-Project/GenAI-LLM-Top10/main/README.md`); agentic mapping `ASI01`–`ASI10` in [05](05-owasp-llm-2025-red-teaming-and-nist-ai-600-1.md#41-owasp-top-10-for-agentic-applications-for-2026--probe--control-map).
+- OWASP Top 10 for LLM Applications 2026 — `LLM01:2026`, `LLM03:2026`, `LLM06:2026`, `LLM10:2026` (`https://raw.githubusercontent.com/GenAI-Security-Project/GenAI-LLM-Top10/main/README.md`); agentic mapping `ASI01`–`ASI10` in [05](05-owasp-llm-2026-red-teaming-and-nist-ai-600-1.md#41-owasp-top-10-for-agentic-applications-for-2026--probe--control-map).
 - Model Context Protocol (MCP) Specification — *Security & Tool Trust Boundaries* (`https://modelcontextprotocol.io/specification/`).
 
 ## 12. Limitations & When NOT to Use

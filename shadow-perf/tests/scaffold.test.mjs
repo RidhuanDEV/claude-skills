@@ -82,6 +82,7 @@ test('reads real YAML including quoted keys, path metadata and inline responses'
   const f=setup(t)
   fs.writeFileSync(f.input+'.yaml',"openapi: '3.0.3'\npaths:\n  '/one':\n    parameters: []\n    head: {responses: {'204': {description: 'empty'}}}\n")
   const result=spawnSync(process.execPath,[cli,'--spec',f.input+'.yaml','--out',f.output],{encoding:'utf8'})
+  if(/YAML parser unavailable/.test(result.stderr)) return t.skip('NOT_RUN: run npm ci in mcp-servers for the yaml dependency')
   assert.equal(result.status,0,result.stderr)
   assert.deepEqual(JSON.parse(result.stdout).operations,['HEAD /one'])
 })

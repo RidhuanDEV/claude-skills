@@ -41,6 +41,8 @@ Load ONLY the 1–2 modular playbooks needed for the active architecture subtask
 - **Brownfield Discovery First (`L0`):** Run `python "shadow-quality/scripts/codebase_intelligence.py" discover --repo-dir . --write-profile` across all 10 facets (`docs/engineering/CODEBASE_CONVENTIONS.md`). Preserve existing working architectures (MVC, Feature-Based, etc.) using the 5-level Convention Precedence Hierarchy (`User/Security -> AGENTS.md -> Closest 1–3 Precedents -> Global Shadow -> AI default`). Never impose unsolicited rewrites!
 - **Official-First 8-Field Decision Record:** Follow `Existing trusted -> Official SDK -> Verified package -> Justified small custom -> Approved replacement` (`shadow-monarch/reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md`), preserve local SSO SDKs, and obtain explicit Monarch approval before adding new frameworks or extra infrastructure (`Docker`, `Redis`, `Kafka`, microservices).
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-architect/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-quality/scripts/codebase_intelligence.py" discover --repo-dir . --write-profile
 python -m unittest discover -s shadow-architect/tests -v

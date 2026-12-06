@@ -40,9 +40,11 @@ Read [`methodologies/SBOM-SLSA-PROVENANCE-AND-LOCKFILE-INTEGRITY.md`](methodolog
 5. **Enforce Isolated Reproducible Build & Provenance:** Build on isolated CI runners with `permissions: {}` & `persist-credentials: false`; sign artifacts and emit SLSA v1.2 provenance attestations.
 6. **Verify Before Release Handoff:** Hand verified `VERIFIED_RECEIPT`, SBOM, and waiver register to `/shadow-release` (Gate 8) and `/shadow-handover`.
 
+Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-supplychain/scripts/..."`, and keep data paths relative to the project.
+
 ```powershell
 python "shadow-supplychain/scripts/supplychain_sbom_gate.py" --self-test
-python "shadow-supplychain/scripts/supplychain_sbom_gate.py" --verify manifest.json --policy consumer-policy.json --artifact release.bin --receipt verifier-result.json --as-of-date 2026-11-23
+python "shadow-supplychain/scripts/supplychain_sbom_gate.py" --verify manifest.json --policy consumer-policy.json --artifact release.bin --receipt verifier-result.json
 python -m unittest discover -s shadow-supplychain/tests -v
 ```
 
@@ -52,7 +54,7 @@ python -m unittest discover -s shadow-supplychain/tests -v
 
 Separate the producer's inventory from the consumer's trust policy and CI verification receipt. Inspect the repository's existing signer verification step, confirm which identity checks it actually ran, and normalize only its observed output. Read the receipt from a consumer-controlled CI channel. A receipt supplied by the artifact author, an editable PR file, or a failed verifier cannot establish signer trust. Keep the original signature, upstream output, verifier version, CI run identity, and policy revision for the reviewer. This gate hashes the artifact bytes locally and reconciles evidence; cryptographic signature verification remains with that independent verifier.
 
-- Provide an ordered CLI handoff: normalized manifest, actual release artifact, consumer policy, verifier receipt, and the evaluation date (`--as-of-date`) for any vulnerability waiver. Historical `provenance.signer_verified` in the manifest alone yields **`INCOMPLETE`**.
+- Provide an ordered CLI handoff: normalized manifest, actual release artifact, consumer policy, verifier receipt, and any vulnerability waivers. Waivers are judged against today in UTC; `--as-of-date` is only for reproducing a past analysis, and an earlier date returns `ANALYSIS_ONLY`, never `PASS`. Historical `provenance.signer_verified` in the manifest alone yields **`INCOMPLETE`**.
 - In the consumer policy, `trusted_builds` is an array of allowed **tuples** of `issuer`, `builder_id`, `build_type`, and `verifier` (optional `platform`). The verifier receipt contains those four values, `status: VERIFIED`, and lowercase hex `subject_sha256` matching the local artifact hash. For offline/unavailable checks, record `OFFLINE` or `NOT_RUN`; never synthesize a passing receipt. Verified dimension is labeled **`VERIFIED_RECEIPT`**.
 - Reconcile component identity by `(ecosystem, name, version, scope)` (`runtime`, `dev`, `optional`). A known optional package may be excluded ONLY when its declared platform list excludes the selected consumer platform (review returned exclusion inventory).
-- Compare each waiver `expires_on` with `--as-of-date` (expiry day inclusive). Expiry validation alone grants no exception: validate the organization's signed exception record, subject, scope, and owner separately. See [executable release and rollback scenarios](tests/test_supplychain_cli.py) and [SLSA v1.2, Verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts).
+- Compare each waiver `expires_on` with the assessment date (expiry day inclusive). Expiry validation alone grants no exception: validate the organization's signed exception record, subject, scope, and owner separately. See [executable release and rollback scenarios](tests/test_supplychain_cli.py) and [SLSA v1.2, Verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts).
