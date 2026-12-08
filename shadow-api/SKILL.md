@@ -36,6 +36,19 @@ python -m unittest discover -s "shadow-api/tests" -v
 ```
 Graded specialist scenarios live in [evaluations.md](evaluations.md) (10 scenarios covering idempotent timeout retry during v1->v2 migration, Code-First ownership, RFC 9457 hygiene, cursor pagination, presigned uploads, GraphQL depth/DataLoader, and outbound webhook SSRF).
 
+## Delivery chain (load what the endpoint touches)
+
+| The endpoint | Also load |
+| :--- | :--- |
+| Reads or writes a table, or needs an index or migration | `/shadow-db`, `/shadow-data` |
+| Has an actor, tenant or object ownership | `/shadow-auth` |
+| Moves money or stock, retries, or publishes a message | `/shadow-concurrency` and [the end-to-end mutation](references/09-critical-mutation-end-to-end.md) |
+| Is read-heavy or cached | `/shadow-cache` |
+| Calls a dependency that can be slow or down | `/shadow-resilience` |
+| Accepts files or is publicly exposed | `/shadow-sec` |
+
+Implementation is finished with tests (`/shadow-test`), not with the handler.
+
 ## Reference Guide
 
 Load **only** the 1–2 modules matching the active subtask (never load all 8 at once):
@@ -50,5 +63,7 @@ Load **only** the 1–2 modules matching the active subtask (never load all 8 at
 | Presigned S3/R2 uploads, magic-byte validation, `202 Accepted` LRO & SSRF-safe signed webhooks | ADVANCED | [references/06-uploads-presigned-urls-and-lro.md](references/06-uploads-presigned-urls-and-lro.md) |
 | Tiered rate limits (`RateLimit-*`), explicit Response DTOs, wide-event logging & server cleanup | OPERATIONAL | [references/07-rate-limits-auth-boundaries-and-observability.md](references/07-rate-limits-auth-boundaries-and-observability.md) |
 | Additive evolution, RFC 9745 `Deprecation` / RFC 8594 `Sunset`, `v1 -> v2` coexistence & Pact/diff CI | OPERATIONAL | [references/08-versioning-deprecation-and-contract-testing.md](references/08-versioning-deprecation-and-contract-testing.md) |
+
+| End-to-end critical mutation: idempotency, stock guard, outbox, audit and failure tests | CORE | [references/09-critical-mutation-end-to-end.md](references/09-critical-mutation-end-to-end.md) |
 
 Do not load unrelated references unnecessarily.

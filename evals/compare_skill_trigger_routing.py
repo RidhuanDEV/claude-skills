@@ -25,6 +25,8 @@ FIXTURES = (
 DEFAULT_BASELINE = "1dbe3b5b5c57cc38ca2e518c4323aa2c7b4ff857"
 RECALL_TARGET = 0.90  # per-skill diagnostic only (six positives per skill: one miss fails it)
 PRECISION_TARGET = 0.95
+# Skills created after the held-out sets were frozen. They are reported as unmeasured, never as passing.
+ADDED_AFTER_FREEZE = frozenset({"shadow-frontend"})
 # Acceptance gate, chosen 2026-12-07 AFTER the first measurement showed the per-skill rule could not be met (so the
 # baseline is scored against the same gate in every report). Round values: roughly "at most one miss in five".
 # Wilson 95% lower bounds:
@@ -95,7 +97,7 @@ def load_cases(paths: tuple[Path, ...], catalog: set[str]) -> list[dict[str, Any
             cases.append(row)
 
     missing = [
-        f"{skill}/{language}" for skill in sorted(catalog) for language in LANGUAGES
+        f"{skill}/{language}" for skill in sorted(catalog - ADDED_AFTER_FREEZE) for language in LANGUAGES
         if positives[skill, language] < 3 or near_misses[skill, language] < 1
     ]
     if missing:
@@ -205,9 +207,14 @@ def score_route(
         })
 
     by_skill = {}
+    unmeasured = []
     for skill in sorted(catalog):
         row = counts[skill]
-        recall = row["correct_positives"] / row["positives"]
+        if not row["positives"] or not row["near_misses"]:
+            # A skill added after the frozen sets has no cases: report it, never score it as passing.
+            unmeasured.append(skill)
+            continue
+        recall =row["correct_positives"] / row["positives"]
         precision = row["correct_predictions"] / row["predicted"] if row["predicted"] else None
         specificity = row["quiet_near_misses"] / row["near_misses"]
         passed = recall >= RECALL_TARGET and precision is not None and precision >= PRECISION_TARGET
@@ -227,6 +234,7 @@ def score_route(
         "primary_precision": totals["correct_predictions"] / totals["predicted"] if totals["predicted"] else None,
         "near_miss_specificity": totals["quiet_near_misses"] / totals["near_misses"],
         "by_skill": by_skill,
+        "unmeasured_skills": unmeasured,
         "by_language": {key: dict(value) for key, value in sorted(languages.items())},
         "retrieval_diagnostics": dict(retrieval_diagnostics),
         "cases": case_results,
@@ -374,6 +382,7 @@ def markdown(report: dict[str, Any]) -> str:
         f"Compared {candidate['case_count']} prompts across {len(candidate['by_skill'])} skills. "
         "Positive prompts are frozen. Audited near-miss replacements preserve the tested exclusions.",
         f"Baseline commit is {report['baseline_revision']}.",
+        f"Skills without frozen cases (not measured): {', '.join(candidate['unmeasured_skills']) or 'none'}.",
         f"Candidate source SHA-256 is {report['candidate_sha256']}.",
         f"Mode is {report['mode']}. Fixtures: {', '.join(report['fixtures'])}.",
         f"Stage-one shortlist covers {report['shortlist_recall']['covered']}/{report['shortlist_recall']['positives']} positive owners.",

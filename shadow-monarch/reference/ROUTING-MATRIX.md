@@ -16,7 +16,7 @@
 | Shadow Monarch Token, Context & Subagent Execution Efficiency ("Mana Conservation") | `reference/TOKEN-EFFICIENCY.md` | `/handoff` (when context fills) |
 | Backend Engineer: APIs, services, jobs, webhooks, realtime, async queues, structured field validation errors | [Backend guide](reference/BACKEND.md) | `/shadow-api`, `/shadow-auth`, `/shadow-concurrency`, `/shadow-realtime`, `/shadow-integrate`, `/shadow-cache` |
 | Database Engineer / DBA: schemas, queries, ORM, migrations, transactions | `reference/DATABASE.md` | `/shadow-db` (introspect/ERD/DW), `/shadow-data` (migrations/backfills) |
-| Frontend Engineer: UI logic, state, rendering, client data fetching, interactive states (`cursor: pointer`/hover/focus), theme-bound components, scrollbar styling, visible input limits and field-level errors | [Frontend guide](reference/FRONTEND.md) | `antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `/modern-web-guidance`, `/shadow-cache`, `/shadow-browser` |
+| Frontend Engineer: UI logic, state, rendering, client data fetching, interactive states (`cursor: pointer`/hover/focus), theme-bound components, scrollbar styling, visible input limits and field-level errors | [Frontend guide](reference/FRONTEND.md) | `/shadow-frontend`, `antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `/modern-web-guidance`, `/shadow-cache`, `/shadow-browser` |
 | UI/UX & Product Designer: design systems, layout, forms, accessibility | `reference/DESIGN.md` | `/shadow-design`, `/shadow-accessibility`, `antislop-human` |
 | UI/UX, Visual Art Direction & Product Interface Knowledge Base v2 (ID): 43 bab panduan desain antarmuka, art direction, visual choreography, pola mobile/web, design system, audit rubrics & AI prompts | `reference/UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID.md` | `/shadow-design`, `antislop-ui` |
 | Brand illustrations, mascot variants, status artwork and SVG/Lottie handoff | [Mobile design workflow](reference/MOBILE-DESIGN.md) | `/shadow-illustration` |
@@ -95,9 +95,9 @@
 | GIS & Geospatial (PostGIS SRID 4326, `GIST`, `ST_DWithin`, GeoJSON `[lng,lat]`, MapLibre/Leaflet, Vector Tiles, H3) | `reference/sub-GIS-GEOSPATIAL.md` |
 | Computer Vision, Document OCR (e-KTP/Invoice), Biometrics/Liveness, Whisper Audio & Safe `ffmpeg` | `reference/sub-VISION-OCR-MEDIA.md` |
 
-### 4. Full-Stack SDLC Orchestration & 59-Skill Shadow Army Matrix
+### 4. Full-Stack SDLC Orchestration & 60-Skill Shadow Army Matrix
 
-`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **59 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
+`shadow-monarch` orchestrates 8 quality-gated SDLC stages plus Enterprise IT Consulting across all **60 skills** (returning work to the appropriate stage whenever a gate fails rather than forcing deployment). Use the table below and `skill_router.py --route` to pick the exact `1–4` skills + `recommended_playbooks`:
 
 | Group | Slash Skill | Priority | Core Responsibility & Deliverable |
 |---|---|---|---|
@@ -107,6 +107,7 @@
 | | `/shadow-plan` | P0 | Epic -> User Story -> Task breakdown, acyclic DAG (`sprint_dag_verifier.py`), DoR/DoD & `[APPROVAL-REQUIRED]` tagging |
 | | `/shadow-bootstrap` | P0 | Zero-to-runnable project scaffold (strict TS/lint, env validation, DB/ORM, Docker dev, CI, seed) |
 | | `/shadow-design` | P1 | Design system tokens, user flows, wireframe specs, 9-state component contracts & Human-AI UX |
+| | `/shadow-frontend` | P1 | UI implementation, `components/ui` primitive layer, no raw native controls & delivery chain to accessibility/browser |
 | **B. App & Data Lifecycle** | `/shadow-auth` | P0 | AuthN/AuthZ, RBAC/ABAC, OAuth2/OIDC, SSO, refresh rotation, confused deputy & tenant isolation |
 | | `/shadow-data` | P0 | Zero-downtime Expand-Contract migrations, isolation levels, outbox CDC & ACID integrity |
 | | `/shadow-db` | P0 | Multi-DB introspect, DBML/ERD, Star Schema DW, planner `EXPLAIN`, MVCC & Pentaho (`shadow_db` MCP) |

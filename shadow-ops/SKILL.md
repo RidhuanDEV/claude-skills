@@ -13,6 +13,18 @@ Use this skill whenever the **Monarch** asks to containerize, deploy, harden, co
 - **Owner:** Docker/Compose hardening, Nginx/Caddy reverse proxies & TLS, Linux VPS/`systemd`/PM2, CI/CD pipelines, Kubernetes/Helm/Terraform IaC, monitoring stack provisioning, and 3-2-1 backup infrastructure.
 - **Boundaries:** SLO/burn-rate alert policy & tracing instrumentation (`shadow-observe`), SemVer 8-gate release management (`shadow-release`), restore drill RPO/RTO verification (`shadow-resilience`), and SBOM/SLSA provenance gates (`shadow-supplychain`).
 
+## Deploy chain (do not skip a step)
+
+`preflight → migration → rollout → smoke → rollback decision`
+
+1. **Preflight** (`/shadow-release`): version, artifact, configuration, backup and a named rollback.
+2. **Migration** (`/shadow-data`, `/shadow-db`): expand-contract, so the previous code still runs.
+3. **Rollout** (this skill): the same built artifact that was tested.
+4. **Smoke and watch** (`/shadow-observe`): the user path, error rate and latency.
+5. **Rollback or forward-fix** (`/shadow-release`): decide by the criteria written in step 1.
+
+Before exposing a port or handling secrets, review with `/shadow-sec`. Running any of this against production needs the user's approval (`L4`). For one server, use [the single-VPS path](references/09-single-vps-release-path.md).
+
 ## Reference Guide
 
 Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the active infrastructure subtask:
@@ -34,6 +46,7 @@ Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the ac
 | [OWASP_Secrets_Management_Cheat_Sheet.md](references/vendor/OWASP_Secrets_Management_Cheat_Sheet.md) | Vendored OWASP secrets lifecycle & rotation | Designing secret managers and zero-downtime dual-key rotation |
 | Vendored H5BP Nginx Configs | [H5BP_nginx_main.conf](references/vendor/H5BP_nginx_main.conf), [H5BP_nginx_ssl_engine.conf](references/vendor/H5BP_nginx_ssl_engine.conf), [H5BP_nginx_compression.conf](references/vendor/H5BP_nginx_compression.conf) | Referencing battle-tested H5BP Nginx TLS & compression directives |
 | [LICENSES.md](references/vendor/LICENSES.md) | Upstream licenses for the vendored files (OWASP cheat sheets: CC BY-SA 4.0; H5BP: MIT) and the `VENDOR.json` hash lock | Before copying, adapting or redistributing any vendored text |
+| [09-single-vps-release-path.md](references/09-single-vps-release-path.md) | One-server releases, honest zero-downtime limits, restore drill | Deploying to a single VPS |
 | [evaluations.md](evaluations.md) | Graded specialist evaluation scenarios (`OPS-EVAL-01..08`) | Auditing Docker ufw traps, shared-hosting fit, SDK portability, and `L4` gates |
 
 ---

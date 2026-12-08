@@ -53,12 +53,13 @@ Skill commands such as `python "shadow-auth/scripts/..."` name paths inside the 
 Load only what the task needs:
 
 - [MONARCH-PLAYBOOK.md](reference/MONARCH-PLAYBOOK.md): full doctrine (persona, Mana Conservation, contract discipline, official-first dependencies, SSO SDK preservation, resource teardown, communication).
-- [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 59-skill SDLC matrix.
+- [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 60-skill SDLC matrix.
 - [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md), [REMOTE-QUARANTINE-POLICY.md](reference/REMOTE-QUARANTINE-POLICY.md).
 
-## Skill index (59)
+## Skill index (60)
 
 - **Discovery and architecture:** shadow-discovery, shadow-architect, shadow-domain, shadow-plan, shadow-bootstrap, shadow-design, shadow-ea.
+- **Frontend implementation:** shadow-frontend (UI code and the component contract).
 - **Application and data:** shadow-auth, shadow-data, shadow-db, shadow-api, shadow-cache, shadow-concurrency, shadow-realtime, shadow-search, shadow-ai-eng, shadow-seo, shadow-email, shadow-analytics, shadow-integrate, shadow-accessibility, modern-web-guidance, shadow-illustration, shadow-video.
 - **Quality and release:** shadow-quality, shadow-debug, shadow-refactor, shadow-test, shadow-eval, shadow-sec, shadow-supplychain, shadow-privacy, shadow-perf (Pre-UAT gate only), shadow-uat, shadow-release, shadow-compat, shadow-browser, shadow-mobile.
 - **Operations:** shadow-ops, shadow-observe, shadow-finops, shadow-resilience, shadow-maintain.

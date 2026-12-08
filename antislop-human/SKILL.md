@@ -201,7 +201,7 @@ Run these alongside the core Delivery Gate when the task involves UI. All answer
 - [ ] Is every interactive element reachable and operable by keyboard, with dialogs closable via Escape and no `outline: none` without a replacement? (R-32, R-26)
 - [ ] Are the empty, loading, and error states of every data view present and perceivable, not color-only? (R-27, C-4)
 - [ ] Can text be resized to 200% without being clipped, and does the mobile keyboard never cover a focused input? (R-35)
-- [ ] Does every enabled control show `cursor: pointer`, use a native element, carry an accessible name and a visible label, and respect `prefers-reduced-motion`? (R-39)
+- [ ] Does every enabled control show `cursor: pointer`, keep native semantics (inside the project's UI component, not raw in feature code), carry an accessible name and a visible label, and respect `prefers-reduced-motion`? (R-39)
 
 ## Reference Guide
 

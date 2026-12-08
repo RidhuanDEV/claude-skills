@@ -10,6 +10,8 @@ Works alongside `antislop-human` to provide deep, verifiable accessibility, incl
 - **Owner:** Semantic HTML landmarks & WAI-ARIA authoring, keyboard navigation & modal focus management, accessible forms & ARIA live regions, WCAG 2.2 contrast/color-independence/motion/target-size compliance, cognitive/neurodivergent accessibility, and i18n/ICU/`Intl.*`/CSS-logical RTL engineering.
 - **Boundaries:** Design system brand identity & Figma tokens (`shadow-design`), live multi-viewport Playwright runs (`shadow-browser`), international `hreflang` SEO indexing (`shadow-seo`), and mobile native store gates (`shadow-mobile`).
 
+In the delivery chain `design → frontend → accessibility → browser`, findings go back to [`/shadow-frontend`](../shadow-frontend/SKILL.md) for the code change; verify the running screen with `/shadow-browser` when allowed.
+
 ## Reference Guide
 
 Load ONLY the 1–2 modular playbooks needed for the active accessibility subtask:

@@ -43,7 +43,7 @@ When network access is available, query the verified official CLI (`modern-web-g
 
 ## 2. Self-Contained Baseline Modern Web Platform Matrix
 
-Prefer native platform primitives before adding npm dependencies:
+Prefer native platform primitives before adding npm dependencies. Use them **inside the project's UI components**: feature code never renders raw native controls (see the [component contract](../shadow-frontend/references/01-component-contract-and-exceptions.md)).
 
 | Use Case | Modern Native Standard | Guardrail / Fallback Policy |
 | :--- | :--- | :--- |

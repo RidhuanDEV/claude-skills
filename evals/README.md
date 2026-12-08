@@ -77,6 +77,12 @@ The fixture pins two index revisions, a shared corpus, per-query reviewer judgme
 
 `shadow-monarch/reference/skill-registry.json` lists each skill's home domain, roles and contrasts. It documents and never filters routing.
 
+## Casual Indonesian and chain behavior
+
+`python evals/measure_casual_routing.py --show-misses` reports how many everyday Indonesian requests reach an acceptable skill. The set was written before its first run and is score only. On 2026-12-08 the router reached **7 of 20** (6 of 20 before that day's changes): casual phrasing is the router's largest known gap, so do not read the frozen-set scores as accuracy on how people type. `test_chain_expectations.py` and `test_frontend_chain_routing.py` lock reviewers, guides and playbooks for known requests.
+
+Whether an agent then opens the guides and writes no raw control is behavior, graded with `shadow-frontend/evaluations.md`. It needs a live model run and is `NOT_RUN`.
+
 ## Wave 2 skill trigger evaluation
 
 Run the paired offline comparison from the repository root.

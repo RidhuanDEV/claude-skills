@@ -59,6 +59,7 @@ UPGRADED_SPECIALIST_SKILLS = {
     "shadow-email",
     "shadow-eval",
     "shadow-finops",
+    "shadow-frontend",
     "shadow-git",
     "shadow-grc",
     "shadow-handover",

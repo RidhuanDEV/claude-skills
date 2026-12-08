@@ -200,6 +200,12 @@ class _PostAwardSignal:
 
 POST_AWARD_RE = _PostAwardSignal()
 
+# "Ship this to production" without naming infrastructure; Dockerfile, CI or server work stays with shadow-ops.
+SHIP_TO_PRODUCTION = (
+    r"^(?![\s\S]*\b(?:Dockerfile|Docker|CI/CD|pipeline|nginx|terraform|kubernetes|k8s|VPS|systemd)\b)[\s\S]*?"
+    r"\b(?:deploy|rilis(?:kan)?|ship|naikkan|launch)\w*\b[^\n.]{0,50}\b(?:to\s+|ke\s+)(?:production|produksi|prod|live)\b"
+)
+
 ROUTING_RULES: list[dict[str, Any]] = [
     {
         "skill": "handoff",
@@ -649,7 +655,30 @@ ROUTING_RULES: list[dict[str, Any]] = [
         "include": re.compile(
             r"\b(?:design\s+systems?|(?:design|rancang)\s+(?:a\s+|the\s+)?(?:pricing\s+page|hero\s+section)|wireframes?|UI/UX|user\s+flows?|thumb\s+zone|design\s+tokens?|9[- ]state\s+(?:component|machine)|"
             r"visual\s+(?:hierarchy|refinement)|hierarki\s+visual|competing\s+emphasis|anti[- ]slop\s+review|"
-            r"Human[- ]AI\s+(?:UX|HITL)|komponen\s+UI|antarmuka|interview-script|task[- ]usability)\b",
+            r"Human[- ]AI\s+(?:UX|HITL)|komponen\s+UI|antarmuka|interview-script|task[- ]usability|UI[\s-]+UX|"
+            r"(?:benerin|perbaiki|rapikan|fix|improve|redesign)\b[^\n.]{0,30}?\bUX(?!\s+writing))\b",
+            re.IGNORECASE,
+        ),
+    },
+    {
+        "skill": "shadow-frontend",
+        "layer": "task",
+        "references": ["FRONTEND.md", "sub-FRONTEND-MOBILE-STACKS.md"],
+        "include": re.compile(
+            # A build verb with a control or component, a web framework with a screen, or the primitive layer by name.
+            r"\b(?:implement(?:asikan)?|build|create|code|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b[^\n.]{0,50}?"
+            r"\b(?:komponen|components?|dropdown|date\s*picker|combobox|autocomplete|modal|drawer|data\s*table|poster\s*card)\b|"
+            r"\b(?:implement(?:asikan)?|build|create|code|buat(?:kan)?|bikin(?:kan)?)\b[^\n.]{0,60}?\b(?:React|Vue|Svelte|Inertia(?:\.js)?)\b|"
+            r"\b(?:React|Vue|Svelte|Inertia(?:\.js)?)\s+(?:components?|komponen|pages?|forms?|screens?)\b|"
+            r"\bcomponents/ui\b|\b(?:headless\s+(?:UI|primitives?|components?)|UI\s+primitives?|shadcn(?:/ui)?\s+components?|"
+            r"frontend\s+engineering|implementasi\s+(?:UI|frontend))\b",
+            re.IGNORECASE,
+        ),
+        "exclude": re.compile(
+            r"\b(?:Vitest|Jest|Playwright|unit\s+tests?|React\s+Native|Flutter|SwiftUI|Compose|Remotion|wireframes?|"
+            r"LCP|INP|CLS|React\.cache|RSC|Dockerfile|Docker|CI/CD|pipeline|nginx|deploy(?:ment)?|"
+            r"SBOM|attestation|provenance|daftar\s+komponen|CSS\s+(?:primitive|propert\w+|feature))\b|"
+            r"^\s*(?:what\s+(?:is|are)|apa\s+itu|apa\s+bedanya|difference\s+between|jelaskan\s+singkat)\b",
             re.IGNORECASE,
         ),
     },
@@ -762,7 +791,8 @@ ROUTING_RULES: list[dict[str, Any]] = [
         "include": re.compile(
             r"\b(?:production\s+(?:release|deploy)|SemVer|changelog|rollback\s+runbook|kriteria\s+rollback\s+aman|feature\s+flag\s+rollout|"
             r"kill[- ]switch\s+(?:flag|feature\s+flag)|canary\s+cohort|pre[- ]flight\s+release|release\s+checklist|runbook\s+rilis|(?:promosi|promosikan)\s+versi\b[^\n.!?]{0,35}\bproduksi|deployment\s+rollback|roll\s+forward\s+vs\s+rollback|"
-            r"\b(?:promote|promotion)\b[^\n.!?]{0,55}\bartifact\b[^\n.!?]{0,45}\b(?:staging|production)\b|go\s*[/ -]\s*no[- ]go\s+release)\b",
+            r"\b(?:promote|promotion)\b[^\n.!?]{0,55}\bartifact\b[^\n.!?]{0,45}\b(?:staging|production)\b|go\s*[/ -]\s*no[- ]go\s+release)\b|"
+            + SHIP_TO_PRODUCTION,
             re.IGNORECASE,
         ),
     },
@@ -832,7 +862,7 @@ ROUTING_RULES: list[dict[str, Any]] = [
 ]
 
 # Contextual co-activation bundles for §5.1 multi-skill ownership pairs without forcing false positives.
-CO_ACTIVATION_MAP: dict[str, dict[str, list[str]]] = {
+CO_ACTIVATION_MAP: dict[str, dict[str, Any]] = {
     "shadow-debug": {"supporting": ["shadow-test"], "risk": []},
     "shadow-refactor": {"supporting": ["shadow-test"], "risk": ["shadow-compat"]},
     "shadow-concurrency": {"supporting": ["shadow-test"], "risk": []},
@@ -841,10 +871,44 @@ CO_ACTIVATION_MAP: dict[str, dict[str, list[str]]] = {
     "shadow-realtime": {"supporting": ["shadow-auth", "shadow-observe"], "risk": []},
     "shadow-pmo": {"supporting": ["shadow-architect"], "risk": []},
     "shadow-architect": {"supporting": ["shadow-domain"], "risk": ["shadow-sec"]},
+    # Delivery chains: design does not stop at a note, and code is not done without its review.
+    "shadow-design": {"supporting": ["shadow-frontend"], "risk": []},
+    "shadow-frontend": {"supporting": ["shadow-accessibility"], "risk": []},
+    "shadow-api": {"supporting": ["shadow-test"], "risk": ["shadow-auth"]},
+    "shadow-auth": {"supporting": ["shadow-test"], "risk": []},
+    # `when` keeps a chain to the requests that need it: query tuning or daemon setup alone do not.
+    "shadow-db": {"supporting": [], "risk": ["shadow-data"], "when": re.compile(
+        r"\b(?:migrat\w*|migrasi|backfill|ALTER\s+TABLE|(?:add|drop|rename|tambah|hapus|ubah)\s+(?:a\s+|the\s+)?(?:column|kolom))\b",
+        re.IGNORECASE)},
+    "shadow-ops": {"supporting": ["shadow-observe"], "risk": ["shadow-sec"], "when": re.compile(
+        r"\b(?:deploy\w*|production|produksi|rilis|release|go[- ]live)\b", re.IGNORECASE)},
+    "shadow-release": {"supporting": ["shadow-ops", "shadow-observe"], "risk": [],
+                       "when": re.compile(SHIP_TO_PRODUCTION, re.IGNORECASE)},
 }
 
+# Money, stock and uploads are where a missing review costs the most, so a build request adds reviewers.
+RISK_ESCALATIONS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
+    (re.compile(r"\b(?:pembayaran|payments?|checkout|refunds?|saldo|stok|stock|inventory)\b", re.IGNORECASE),
+     ("shadow-concurrency", "shadow-sec")),
+    (re.compile(r"\b(?:uploads?|unggah(?:an)?)\b", re.IGNORECASE), ("shadow-sec",)),
+)
+BUILD_REQUEST_RE = re.compile(r"\b(?:implement\w*|build|create|add|buat(?:kan)?|bikin(?:kan)?|tambah(?:kan)?)\b", re.IGNORECASE)
+# One request that spans storage, service and screen.
+FULLSTACK_RE = re.compile(
+    r"\bfull[- ]?stack\b|\bdari\s+(?:database|db|backend)\s+(?:sampai|hingga|ke)\s+(?:UI|frontend|tampilan|halaman)\b|"
+    r"\bfrom\s+(?:the\s+)?(?:database|db)\s+to\s+(?:the\s+)?(?:UI|screen|frontend)\b",
+    re.IGNORECASE,
+)
+
+# A request for a design deliverable (not a change to the product) does not chain into implementation.
+DESIGN_ARTIFACT_ONLY_RE = re.compile(
+    r"^(?![\s\S]*\b(?:implement\w*|fix|benerin|perbaiki|terapkan|code|slicing|React|Vue|Svelte|Inertia)\b)"
+    r"[\s\S]*\b(?:wireframes?|user[- ]flows?|design\s+tokens?|persona|journey\s+map|interview\w*|surve[yi]\w*|usability)\b",
+    re.IGNORECASE,
+)
+
 LANGUAGE_REF_RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\b(?:TypeScript|Node\.js|Express|NestJS|Hono|Next\.js)\b", re.IGNORECASE), "lang-TYPESCRIPT-NODE.md"),
+    (re.compile(r"\b(?:TypeScript|Node\.js|Express|NestJS|Hono|Next\.js|React(?:\.js)?|Vue(?:\.js)?|Svelte|Inertia(?:\.js)?)\b", re.IGNORECASE), "lang-TYPESCRIPT-NODE.md"),
     (re.compile(r"\b(?:Golang|\bGo\b\s+(?:service|API|backend|server|worker))\b", re.IGNORECASE), "lang-GO.md"),
     (re.compile(r"\b(?:Python|FastAPI|Django|Flask|Pytest)\b", re.IGNORECASE), "lang-PYTHON.md"),
     (re.compile(r"\b(?:Laravel|PHP|Pest|PHPUnit)\b", re.IGNORECASE), "lang-PHP-LARAVEL.md"),
@@ -861,7 +925,7 @@ LANGUAGE_REF_RULES: list[tuple[re.Pattern[str], str]] = [
 
 UI_ANTISLOP_RE = re.compile(
     r"\b(?:UI|frontend|halaman|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
-    r"component|komponen|card|dropdown|dialog|drawer|table|tabel|tabs|sidebar|header|footer|input|select|"
+    r"component|komponen|card|dropdown|date\s*picker|combobox|autocomplete|Inertia|dialog|drawer|table|tabel|tabs|sidebar|header|footer|input|select|"
     r"badge|toast|popover|tooltip|accordion|theme|styling|form|modal|navbar|dashboard|tombol|button|layout|"
     r"mobile\s+responsive|font|fonts|typography|tipografi|typeface)\b",
     re.IGNORECASE,
@@ -872,7 +936,7 @@ ABBREVIATION_QUESTION_RE = re.compile(
 )
 UI_STRONG_SIGNAL_RE = re.compile(
     r"\b(?:UI|frontend|landing\s+page|CSS|Tailwind|React|Next\.js|Vue|Svelte|Angular|shadcn|"
-    r"component|komponen|dropdown|dialog|drawer|tabs|sidebar|badge|toast|popover|tooltip|"
+    r"component|komponen|dropdown|date\s*picker|combobox|autocomplete|Inertia|dialog|drawer|tabs|sidebar|badge|toast|popover|tooltip|"
     r"accordion|theme|styling|modal|navbar|dashboard|tombol|button|layout|mobile\s+responsive|data\s+table|font|fonts|typography|tipografi|typeface)\b",
     re.IGNORECASE,
 )
@@ -1263,6 +1327,10 @@ def _recommend_skill_playbooks(
             {"signature", "hmac", "tanda", "replay"} & prompt_tokens
         ):
             preferred = "02-hmac-webhooks-replay-and-ordering.md"
+        if skill == "shadow-api" and {"upload", "uploads", "unggah", "presigned"} & prompt_tokens:
+            preferred = "06-uploads-presigned-urls-and-lro.md"
+        elif skill == "shadow-api" and {"pembayaran", "payment", "payments", "checkout", "refund", "idempotency"} & prompt_tokens:
+            preferred = "04-idempotent-mutations-and-concurrency.md"
         if skill == "shadow-db" and {"erd", "dbml"} & prompt_tokens:
             preferred = "01-relational-design-and-integrity-invariants.md"
         candidates.sort(key=lambda item: (
@@ -1408,7 +1476,7 @@ NON_AUTHORING_VISUAL_OWNERS = frozenset({
 })
 UI_OWNERS = frozenset({
     "antislop", "antislop-ui", "antislop-layoutmobile", "antislop-human", "antislop-copywriting", "antislop-code",
-    "modern-web-guidance", "shadow-design", "shadow-accessibility", "shadow-monarch",
+    "modern-web-guidance", "shadow-design", "shadow-frontend", "shadow-accessibility", "shadow-monarch",
 })
 ANTISLOP_FAMILY = frozenset({
     "antislop", "antislop-ui", "antislop-layoutmobile", "antislop-human", "antislop-copywriting", "antislop-code",
@@ -1752,10 +1820,12 @@ def route_prompt(
         excluded_records.append({"skill": skill, "reason": "Execution skill is outside the requested scope."})
 
     excluded_names = {entry["skill"] for entry in excluded_records}
-    if primary_skill in CO_ACTIVATION_MAP and not is_trivial:
-        bundle = CO_ACTIVATION_MAP[primary_skill]
+    bundle = CO_ACTIVATION_MAP.get(primary_skill)
+    if bundle and not is_trivial and ("when" not in bundle or bundle["when"].search(signal_text)):
         for sup in bundle["supporting"]:
             if model_selected and sup not in prompt_evidence:
+                continue
+            if sup == "shadow-frontend" and DESIGN_ARTIFACT_ONLY_RE.search(signal_text):
                 continue
             if sup in known_skills and sup != primary_skill and sup not in excluded_names and sup not in matched_ordered:
                 matched_ordered.append(sup)
@@ -1772,6 +1842,17 @@ def route_prompt(
             matched_ordered.insert(1 if matched_ordered else 0, "shadow-auth")
             if "shadow-auth" not in matched_task:
                 matched_task.append("shadow-auth")
+
+    extra: list[tuple[str, list[str]]] = []
+    if not (is_trivial or is_code_review) and BUILD_REQUEST_RE.search(signal_text):
+        if primary_skill == "shadow-api":
+            extra += [(skill, matched_risk) for pattern, skills in RISK_ESCALATIONS if pattern.search(signal_text) for skill in skills]
+        if FULLSTACK_RE.search(signal_text):
+            extra += [(skill, matched_task) for skill in ("shadow-db", "shadow-api", "shadow-frontend")]
+    for skill, bucket in extra:
+        if skill in known_skills and skill != primary_skill and skill not in excluded_names and skill not in matched_ordered:
+            matched_ordered.append(skill)
+            bucket.append(skill)
 
     companion_skills = matched_ordered[:max(1, max_companion_skills)]
     supporting_skills = [skill for skill in companion_skills if skill != primary_skill and skill in matched_task]
@@ -1797,6 +1878,13 @@ def route_prompt(
 
     if not is_trivial and not matched_refs and companion_skills:
         matched_refs.append("CORE.md")
+
+    if not is_trivial and "shadow-frontend" in companion_skills:
+        # Engineering and language guides come before long design reading, which the four-reference cap may drop.
+        languages = {reference for _, reference in LANGUAGE_REF_RULES}
+        detected = next((reference for pattern, reference in LANGUAGE_REF_RULES if pattern.search(signal_text)), None)
+        first = ["FRONTEND.md", "sub-FRONTEND-MOBILE-STACKS.md", *([detected] if detected else [])]
+        matched_refs = first + [reference for reference in matched_refs if reference not in first and reference not in languages]
 
     if family_handoff is not None and is_trivial:
         family_handoff = None
@@ -1856,7 +1944,7 @@ def route_prompt(
     elif primary_skill in {"shadow-data", "shadow-db"}:
         intent_mode = "db_fix"
         max_auto_level = "L1_SAFE_VERIFICATION"
-    elif primary_skill in {"shadow-design", "shadow-accessibility", "modern-web-guidance", "shadow-illustration"} or (
+    elif primary_skill in {"shadow-design", "shadow-frontend", "shadow-accessibility","modern-web-guidance", "shadow-illustration"} or (
         primary_skill == "shadow-monarch" and always_on_ui
     ):
         intent_mode = "ui_implementation"
@@ -2336,16 +2424,16 @@ def run_self_test() -> dict[str, Any]:
         (
             "UI-CRAFT-1: Component + button loads antislop-human, modern-web-guidance & FRONTEND.md",
             "Tolong buatkan component card dan button primary sesuai theme aplikasi.",
-            ["antislop", "antislop-ui", "antislop-human", "modern-web-guidance"],
+            ["shadow-frontend", "antislop", "antislop-ui", "antislop-human", "modern-web-guidance"],
             ["shadow-perf"],
-            "shadow-monarch",
+            "shadow-frontend",
         ),
         (
             "UI-CRAFT-2: Indonesian dropdown/tabel component triggers UI bundle",
             "Buatkan komponen dropdown filter dan tabel transaksi.",
-            ["antislop-human", "modern-web-guidance"],
+            ["shadow-frontend", "antislop-human", "modern-web-guidance"],
             ["shadow-perf"],
-            "shadow-monarch",
+            "shadow-frontend",
         ),
         (
             "UI-CRAFT-3: SVG mascot illustration routes to shadow-illustration",

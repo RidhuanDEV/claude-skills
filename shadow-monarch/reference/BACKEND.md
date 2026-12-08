@@ -68,6 +68,10 @@ them to the error shape. Log unexpected errors once, with context, at the bounda
   with jitter (e.g. 1s, 2s, 4s, 8s ± random). Never retry validation or authorization failures. Never retry forever.
 - Every outbound call has an explicit timeout matched to the operation and user experience; never rely on library defaults.
 - Propagate cancellation (context, AbortSignal, CancellationToken) so abandoned requests stop work.
+- A slow dependency must not exhaust the service: bound concurrency per dependency, use a circuit breaker where
+  repeated calls make things worse, and shed or queue load before the process saturates (`/shadow-resilience`).
+- Size database connection pools from the database's limit divided across instances and workers, not from request
+  rate; transaction-mode poolers change what sessions may do (`/shadow-db`).
 
 ## 6. External APIs and webhooks
 

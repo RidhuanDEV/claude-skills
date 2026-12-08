@@ -18,6 +18,12 @@ Paths in these commands start at the skills folder. From a project, put that fol
 
 ---
 
+## Delivery chain: design is not the finish
+
+When the request changes a real product screen (fix, redesign or build), do not stop at a design note. Continue with [`/shadow-frontend`](../shadow-frontend/SKILL.md) before writing UI code, then `/shadow-accessibility`, then `/shadow-browser` when a browser run is allowed (`design → frontend → accessibility → browser`). A request for a design deliverable only (wireframe, flow, research) ends here.
+
+---
+
 ## Visual Direction: Auto-Consult Inspiration Sources
 
 When the task produces a new page, landing, header, or hero direction and the brief gives no visual reference, do not wait for the user to name a site. Read [DESIGN-INSPIRATION-SOURCES.md](../antislop-ui/references/DESIGN-INSPIRATION-SOURCES.md) (shipped with `/antislop-ui`), open the sources that match the task after the user story and flow are written, extract patterns only, and state in one line which were consulted. If the file or the sites are unreachable, say so and continue. Never invent what a source contains. Skip for flow, state-machine, or token work with no visual direction.
