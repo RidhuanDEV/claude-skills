@@ -1,12 +1,21 @@
 # Shadow Monarch — Antigravity, Codex, and Claude Skill
 
-A full-spectrum **Shadow Monarch + IT** skill suite (`54` skills) for Antigravity, Codex, and Claude: combining **sovereign AI token & context efficiency ("Mana Conservation")** with source-verified contracts, strict types (`no any`, `no typecasting`), automatic dead-code elimination, and source-driven document rules. It covers **all IT roles, languages, AI/RAG/GPU infrastructure, and specialized sub-tasks** through a 3-Layer Progressive Foreign Key routing index (`55` reference modules loaded strictly on demand):
+A full-spectrum **Shadow Monarch + IT** skill suite (`63` skills, version `1.0.0`) for Antigravity, Codex, and Claude: combining **sovereign AI token & context efficiency ("Mana Conservation")** with source-verified contracts, strict types (`no any`, `no typecasting`), automatic dead-code elimination, and source-driven document rules. It covers **all IT roles, languages, AI/RAG/GPU infrastructure, and specialized sub-tasks** through a 3-Layer Progressive Foreign Key routing index (`55` reference modules loaded strictly on demand):
 
 - **33 Role & Domain Guides**: Core Mindset, Execution Approval Protocol (`EXECUTION-APPROVAL-PROTOCOL`), Official-First & Dependency Verification (`OFFICIAL-FIRST-DEPENDENCY-POLICY`), Codebase Intelligence (`CODEBASE-INTELLIGENCE`), Cross-Model Parity (`CROSS-MODEL-PARITY`), Research Source Policy (`RESEARCH-SOURCE-POLICY`), Consulting Intelligence Core (`CONSULTING-INTELLIGENCE-CORE`), Shadow Monarch Token & Context Efficiency (`TOKEN-EFFICIENCY`), Architecture, Pre-Sales/TOR/KAK & Server Sizing, Backend, Database, Frontend, UI/UX Design (`DESIGN`), UI/UX, Art Direction & Product Interface Knowledge Base v2 ID (`UI_UX_Design_Knowledge_Base_v2_Art_Direction_Web_Mobile_ID`), Mobile Illustration/Lottie Motion Design (`MOBILE-DESIGN`), Mobile Architecture, Refactoring & Dead Code Cleanup, AppSec, VAPT Pentesting/DevSecOps, DevOps, Cloud/SRE/K8s/Terraform, Enterprise Integration (Kafka/IAM/Payment Ledger), Testing Strategy, Debugging, Code Review, AI/LLM Core, AI Agents & MCP, PM/System Analysis (PRD/SRS/FSD), IT PMO/Scrum/ITIL/UU PDP Governance, Technical Writing & `.md` → `.docx` Pipelines, Data Automation/ETL, and Data Analytics/BI/`dbt`/ML.
 - **9 Language Guides (`lang-*`)**: TypeScript/JavaScript (Node, NestJS, Express, React, Next.js), Go, .NET/C#, Python (FastAPI, Django, Flask), Java/Kotlin (Spring Boot), PHP/Laravel, Rust (`tokio`, `axum`), Dart/Flutter, and Modern C/C++20/Embedded (ESP32/STM32/CMake/Wasm).
 - **13 Specialized Sub-Task & Tooling Guides (`sub-*`)**: Advanced RAG/Hybrid Search/Reranking/Vector DBs/GraphRAG, AI & GPU Infrastructure (`vLLM`/`SGLang`/`TGI`/`Ollama`, VRAM Sizing, K8s GPU, `LiteLLM` Gateways), LLM Fine-Tuning (`LoRA`/`QLoRA`/`DPO`/Unsloth, Guardrails, LLMOps Tracing), Vue 3/Nuxt/Angular Signals/Tailwind/React Native/Jetpack Compose/SwiftUI, PostgreSQL/Redis/Elasticsearch/MongoDB, Playwright/Cypress/`k6`/Bruno/TCM/UAT, OpenAPI 3.1/DBML/Strict Mermaid/`python-docx` & Node `docx` Generators, PowerShell/Bash/Taskfiles, OpenTelemetry/PromQL/LogQL/Grafana/Profiling, WebSockets/SSE/WebRTC/MQTT IoT/Electron/Tauri/Chrome MV3, Indonesian Fintech & Gov (SNAP BI, TTE BSrE/e-Meterai, SatuSehat FHIR/BPJS, Tax PPN/PPh), GIS/PostGIS/MapLibre/Vector Tiles, and Computer Vision/OCR/Whisper/FFmpeg.
 
 > Control complexity instead of being controlled by it. Conserve Mana (tokens); summon only the exact Shadow Generals the battle requires.
+
+## Add Shadow context to a project (`shadow init`)
+
+```powershell
+python shadow-init/scripts/shadow_init.py <your-project> --dry-run
+python shadow-init/scripts/shadow_init.py <your-project>
+```
+
+Appends an **optional** block to the project's `AGENTS.md` and `CLAUDE.md` naming the skills and language guides for its stack. Existing text is never changed, and teammates without Shadow Monarch are told to ignore the block. In an agent session, say `shadow init`.
 
 ## How it works
 
@@ -44,6 +53,7 @@ shadow-architect/    /shadow-architect (System design, C4 diagrams, ADRs & capac
 shadow-plan/         /shadow-plan (Epic -> Story -> Task breakdown, dependency graph & DoR/DoD)
 shadow-bootstrap/    /shadow-bootstrap (Zero-to-runnable project foundation & strict toolchain setup)
 shadow-design/       /shadow-design (Design system tokens, user flows, wireframes & 5-state contracts)
+shadow-init/         /shadow-init (Optional AGENTS.md & CLAUDE.md context for a repository, append only)
 shadow-pentest/      /shadow-pentest (Authorized, scoped penetration testing with a target gate)
 shadow-marketing/    /shadow-marketing (Sales copy, campaigns, conversion & launch plans)
 shadow-frontend/     /shadow-frontend (UI implementation, component primitives & no-raw-native-control checker)
@@ -120,7 +130,7 @@ cd claude-skills
 ```
 
 The script:
-1. syncs every skill folder (all `*/SKILL.md`, currently 62) into each agent's user skill directory:
+1. syncs every skill folder (all `*/SKILL.md`, currently 63) into each agent's user skill directory:
    `~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`, `~/.gemini/skills` and `~/.gemini/config/skills`;
 2. adds `shadow-monarch/GLOBAL.md` between marker comments to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
    `~/.gemini/GEMINI.md`, backing up each existing file first. Running it again updates the block instead of duplicating it.
@@ -189,7 +199,7 @@ These are opt-in and live in your own settings, never in this repo:
   Copy the `hooks` block from [docs/claude-code-hooks.example.json](docs/claude-code-hooks.example.json) into
   `~/.claude/settings.json`. It points at `$HOME/.claude/skills/...`; change the path if you run it from a checkout.
   Then open `/hooks` once or restart Claude Code.
-- **Skill listing budget.** With 62 skills, Claude Code's default listing budget shows most descriptions as name-only.
+- **Skill listing budget.** With 63 skills, Claude Code's default listing budget shows most descriptions as name-only.
   Setting `"skillListingBudgetFraction": 0.02` in `~/.claude/settings.json` lists them all
   (see [docs/claude-code-wave2.settings.json](docs/claude-code-wave2.settings.json)).
 - **Your SSO SDK.** The auth and dependency rules use `your-org-sso` (`file:../sdk/sso-client`) as the example of an

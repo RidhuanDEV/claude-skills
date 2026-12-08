@@ -26,7 +26,7 @@ Full list: [GLOBAL.md](GLOBAL.md). The ones that decide most outcomes:
 
 **Roblox game work belongs to the GameDev family.** When `routing_decision.family_handoff.status` is `handoff`, hand the task to `gamedev-router` in one hop and take the result back; never run both orchestrators on one task. `candidate` means the prompt only names Roblox: `gamedev-router` is in `owner_candidates`; select it only for Roblox game development, not for player, parent or business questions. `not_installed` means analysis only: report the gap, do not apply web UI rules to Roblox GUI. `shadow_owned` (web dashboard, git, CI, documents in a game repo) stays with Shadow, using GameDev's game contract. `clarify_engine` means read-only discovery, then ask which engine. GameDev is a separate repo: https://github.com/RidhuanDEV/roblox-skills.
 
-Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (at most 10 skills, 4 references, 4 playbooks). Trivial questions load nothing. Re-route when scope or phase changes.
+Use `companion_skills`, `recommended_playbooks`, `always_on_ui_skills` and `reference_modules` from the validated result as the load lists (no numeric limit: load every skill, reference and playbook listed). Trivial questions load nothing. Re-route when scope or phase changes.
 
 ## Work protocol
 
@@ -56,14 +56,14 @@ Load only what the task needs:
 - [ROUTING-MATRIX.md](reference/ROUTING-MATRIX.md): role and domain guides with companion skills, sibling boundaries, language and sub-task references, and the 60-skill SDLC matrix.
 - [CORE.md](reference/CORE.md), [CODEBASE-INTELLIGENCE.md](reference/CODEBASE-INTELLIGENCE.md), [TOKEN-EFFICIENCY.md](reference/TOKEN-EFFICIENCY.md), [OFFICIAL-FIRST-DEPENDENCY-POLICY.md](reference/OFFICIAL-FIRST-DEPENDENCY-POLICY.md), [CROSS-MODEL-PARITY.md](reference/CROSS-MODEL-PARITY.md), [RESEARCH-SOURCE-POLICY.md](reference/RESEARCH-SOURCE-POLICY.md), [REMOTE-QUARANTINE-POLICY.md](reference/REMOTE-QUARANTINE-POLICY.md).
 
-## Skill index (62)
+## Skill index (63)
 
 - **Discovery and architecture:** shadow-discovery, shadow-architect, shadow-domain, shadow-plan, shadow-bootstrap, shadow-design, shadow-ea.
 - **Frontend implementation:** shadow-frontend (UI code and the component contract).
 - **Application and data:** shadow-auth, shadow-data, shadow-db, shadow-api, shadow-cache, shadow-concurrency, shadow-realtime, shadow-search, shadow-ai-eng, shadow-seo, shadow-email, shadow-analytics, shadow-integrate, shadow-accessibility, modern-web-guidance, shadow-illustration, shadow-video.
 - **Quality and release:** shadow-quality, shadow-debug, shadow-refactor, shadow-test, shadow-eval, shadow-sec, shadow-pentest (authorized and scoped only), shadow-supplychain, shadow-privacy, shadow-perf (Pre-UAT gate only), shadow-uat, shadow-release, shadow-compat, shadow-browser, shadow-mobile.
 - **Operations:** shadow-ops, shadow-observe, shadow-finops, shadow-resilience, shadow-maintain.
-- **Delivery and collaboration:** shadow-handover, shadow-doc, shadow-git, handoff, context7.
+- **Delivery and collaboration:** shadow-handover, shadow-doc, shadow-git, shadow-init (optional repo context), handoff, context7.
 - **UI quality filters** (only on UI, copy or code-comment work): antislop, antislop-ui, antislop-layoutmobile, antislop-human, antislop-copywriting, antislop-code.
 - **Growth and content:** shadow-marketing (sales copy, campaigns, conversion, launch).
 - **Consulting:** shadow-presales, shadow-grc, shadow-pmo, shadow-modernize.

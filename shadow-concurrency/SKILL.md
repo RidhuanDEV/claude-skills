@@ -38,5 +38,3 @@ Load **only** the 1–2 modules matching the active subtask (never load all 4 at
 | Atomic `inbox_dedup` transactions, crash-before-ack recovery & monotonic version ordering | CORE | [references/02-inbox-deduplication-and-crash-before-ack.md](references/02-inbox-deduplication-and-crash-before-ack.md) |
 | Failure classification, Full-Jitter exponential backoff, backpressure, `SIGTERM` drain & DLQ replay | CORE | [references/03-retries-backoff-backpressure-and-dlq.md](references/03-retries-backoff-backpressure-and-dlq.md) |
 | Queue/broker selection (PG/BullMQ/RabbitMQ/Kafka/Temporal), Sagas, fencing tokens & token bucket | ADVANCED | [references/04-queues-brokers-sagas-and-fencing-locks.md](references/04-queues-brokers-sagas-and-fencing-locks.md) |
-
-Do not load unrelated references unnecessarily.

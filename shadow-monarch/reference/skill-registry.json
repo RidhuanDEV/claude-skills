@@ -219,6 +219,12 @@
    "roles": ["primary", "supporting"],
    "contrast_with": ["shadow-video"]
   },
+  "shadow-init": {
+   "home_domain": "shared",
+   "secondary_domains": [],
+   "roles": ["primary", "utility"],
+   "contrast_with": ["shadow-bootstrap"]
+  },
   "shadow-integrate": {
    "home_domain": "backend",
    "secondary_domains": [],

@@ -41,7 +41,7 @@ python "shadow-ea/scripts/ea_portfolio_engine.py" --analyze-portfolio path/to/po
 
 ## Reference Guide
 
-Load only the specific playbook or methodology matching your active Enterprise Architecture subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -50,5 +50,3 @@ Load only the specific playbook or methodology matching your active Enterprise A
 | TIME Portfolio Rationalization, Duplicate Capability Detection (`EA-DUP-*`) & Architecture Review Board (`ARB`) Governance | [references/03-time-portfolio-rationalization-and-arb-governance.md](references/03-time-portfolio-rationalization-and-arb-governance.md) |
 | Deep Methodology & EA Templates | [methodologies/TOGAF-10-SPBE-6-DOMAIN-AND-PORTFOLIO-INTELLIGENCE.md](methodologies/TOGAF-10-SPBE-6-DOMAIN-AND-PORTFOLIO-INTELLIGENCE.md) & [playbooks/EA-BLUEPRINT-AND-PORTFOLIO-TEMPLATES.md](playbooks/EA-BLUEPRINT-AND-PORTFOLIO-TEMPLATES.md) |
 | Deterministic EA Portfolio Validator & Specialist Eval Suite | [scripts/ea_portfolio_engine.py](scripts/ea_portfolio_engine.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

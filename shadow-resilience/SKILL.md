@@ -12,7 +12,7 @@ A backup that has never been restored is **not** a backup. Use **`/shadow-resili
 
 ## Reference Guide
 
-Load ONLY the 1–2 modular playbooks needed for the active resilience subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module | Topic | Load When |
 | :--- | :--- | :--- |

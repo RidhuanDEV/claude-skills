@@ -47,8 +47,6 @@ Load **only** the 1–2 modules matching the active subtask (never load all 11 a
 | Delivery funnel SLIs, Google Postmaster/SNDS/DMARC `rua` alerts, `250 OK` inbox-missing incident runbooks | OPERATIONAL | [references/10-observability-and-incident-response.md](references/10-observability-and-incident-response.md) |
 | Mailpit local E2E, staging recipient allowlist sink, CI gates, SES simulator & production launch checklist | OPERATIONAL | [references/11-testing-and-production-readiness.md](references/11-testing-and-production-readiness.md) |
 
-Do not load unrelated references unnecessarily.
-
 ### Borrowed references
 
 **Our rules win.** Provider packs apply only when the project uses that provider. Sending real mail needs approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.

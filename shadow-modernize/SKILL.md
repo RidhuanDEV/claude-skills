@@ -40,7 +40,7 @@ python "shadow-modernize/scripts/modernize_forensics_engine.py" --evaluate-optio
 
 ## Reference Guide
 
-Load only the specific playbook or methodology matching your active modernization subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -49,5 +49,3 @@ Load only the specific playbook or methodology matching your active modernizatio
 | Strangler Fig vs Rewrite 3–5 Yr Coexistence TCO, Shadow-Compare Parity & Mandatory Slice Retirement | [references/03-strangler-vs-rewrite-coexistence-tco-and-cutover-parity.md](references/03-strangler-vs-rewrite-coexistence-tco-and-cutover-parity.md) |
 | Deep Methodology & Cutover Templates | [methodologies/TECHNICAL-FORENSICS-AND-MIGRATION-ECONOMICS.md](methodologies/TECHNICAL-FORENSICS-AND-MIGRATION-ECONOMICS.md) & [playbooks/DUE-DILIGENCE-AND-CUTOVER-TEMPLATES.md](playbooks/DUE-DILIGENCE-AND-CUTOVER-TEMPLATES.md) |
 | Deterministic Forensics & Economics Engine & Specialist Eval Suite | [scripts/modernize_forensics_engine.py](scripts/modernize_forensics_engine.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

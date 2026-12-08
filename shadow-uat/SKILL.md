@@ -65,7 +65,7 @@ Paths in these commands start at the skills folder. From a project, put that fol
 
 ## Reference Guide
 
-Load only the specific playbook matching your active Staging UAT subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -73,5 +73,3 @@ Load only the specific playbook matching your active Staging UAT subtask:
 | Intended-vs-Implemented Drift Audit, `E03` Query/Filter Contract Checks, Async `HTTP 202` Honesty & Adversarial Probes | [references/02-intended-vs-implemented-drift-and-adversarial-uat.md](references/02-intended-vs-implemented-drift-and-adversarial-uat.md) |
 | Severity-First Release Gate, Defect vs Change Request Triage & Formal `Berita Acara UAT` Sign-Off | [references/03-defect-vs-cr-triage-and-berita-acara-uat.md](references/03-defect-vs-cr-triage-and-berita-acara-uat.md) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

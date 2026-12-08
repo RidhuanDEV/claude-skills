@@ -15,3 +15,30 @@ Original Shadow Army content is MIT-licensed (see [LICENSE](LICENSE)). The files
 The primary `shadow-design` reference pack (`shadow-design/references/ai-product-designer-skill-pack`) was imported from a local folder and earlier recorded as "vendor-authored" with no license. On 2026-11-28 the repository owner confirmed it is their own original work. It is covered by the repository's MIT License, and `UPSTREAM_PROVENANCE.json` records this.
 
 Upstream revisions of the `shadow-ops` and `shadow-test` vendor files were not recorded when the files were vendored. `VENDOR.json` pins the current SHA-256, and `evals/test_vendor_provenance.py` fails if a file changes without its lock being updated.
+
+## Borrowed skill packs
+
+Copied as pinned reference material under `<skill>/references/external-upstreams/`, each with its licence file. Commits and file digests are locked in `<skill>/UPSTREAM_PROVENANCE.json`. Copyright stays with the authors.
+
+| Upstream repository | Commit | Licence | Used by |
+| --- | --- | --- | --- |
+| [Owl-Listener/designer-skills](https://github.com/Owl-Listener/designer-skills) | `9a6930cf84` | MIT | shadow-design |
+| [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) | `dd766e19e9` | Apache-2.0 | shadow-analytics, shadow-discovery, shadow-finops, shadow-pmo, shadow-presales, shadow-privacy |
+| [blader/humanizer](https://github.com/blader/humanizer) | `a32f244073` | MIT | antislop-copywriting |
+| [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills) | `59e9d17446` | MIT | shadow-mobile |
+| [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | `c1c8a8c147` | MIT | shadow-sec |
+| [cloudflare/skills](https://github.com/cloudflare/skills) | `47dfc2ce96` | Apache-2.0 | shadow-ops |
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | `b985a4d730` | MIT | shadow-marketing |
+| [dbt-labs/dbt-agent-skills](https://github.com/dbt-labs/dbt-agent-skills) | `b8facde20b` | Apache-2.0 | shadow-data |
+| [expo/skills](https://github.com/expo/skills) | `73052129b6` | MIT | shadow-mobile |
+| [getsentry/skills](https://github.com/getsentry/skills) | `a582c51ee2` | Apache-2.0 | shadow-sec |
+| [ghaida/intent](https://github.com/ghaida/intent) | `1806110106` | CC0-1.0 | shadow-design |
+| [google/skills](https://github.com/google/skills) | `7ed844c6ea` | Apache-2.0 | shadow-finops, shadow-ops |
+| [grafana/skills](https://github.com/grafana/skills) | `8fb72a5279` | Apache-2.0 | shadow-observe |
+| [jpoindexter/ux-flow-skills](https://github.com/jpoindexter/ux-flow-skills) | `fc7f4a4b91` | MIT | shadow-design |
+| [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) | `57a222af80` | Apache-2.0 | shadow-browser |
+| [phuryn/pm-skills](https://github.com/phuryn/pm-skills) | `9af7bfd0bc` | MIT | shadow-design |
+| [resend/resend-skills](https://github.com/resend/resend-skills) | `7135798c12` | MIT | shadow-email |
+| [stripe/ai](https://github.com/stripe/ai) | `2946882adf` | MIT | shadow-integrate |
+| [supabase/agent-skills](https://github.com/supabase/agent-skills) | `c9be0e931b` | MIT | shadow-db |
+| [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | `5a37a6329f` | MIT (declared upstream; no licence file) | shadow-frontend |

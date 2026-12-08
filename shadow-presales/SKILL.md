@@ -45,7 +45,7 @@ python "shadow-presales/scripts/presales_commercial_engine.py" --model-tco path/
 
 ## Reference Guide
 
-Load only the specific playbook or methodology matching your active pre-sales subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -54,8 +54,6 @@ Load only the specific playbook or methodology matching your active pre-sales su
 | 3–5 Yr TCO/NPV, USD FX Shock, Commercial Provider RAB/BoQ & `Perpres 46/2025` (Non-HPS, PDN/TKDN, UMKK) | [references/03-tco-npv-commercial-rab-and-perpres-46-2025-compliance.md](references/03-tco-npv-commercial-rab-and-perpres-46-2025-compliance.md) |
 | Deep Methodology & Commercial Templates | [methodologies/CAPACITY-TCO-AND-TENDER-METHODOLOGY.md](methodologies/CAPACITY-TCO-AND-TENDER-METHODOLOGY.md) & [playbooks/ENGAGEMENT-PLAYBOOK-AND-TEMPLATES.md](playbooks/ENGAGEMENT-PLAYBOOK-AND-TEMPLATES.md) |
 | Deterministic Pre-Sales Sizing/TCO Engine & Specialist Eval Suite | [scripts/presales_commercial_engine.py](scripts/presales_commercial_engine.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.
 
 ### Borrowed references
 

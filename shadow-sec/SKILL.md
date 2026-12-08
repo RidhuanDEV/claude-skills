@@ -47,8 +47,6 @@ Load **only** the 1–2 modules matching the active subtask.
 | Full vulnerability audit of a codebase: recon, hunting, adversarial validation, reporting (Cloudflare, MIT) | BORROWED | [references/external-upstreams/cloudflare-security-audit/SKILL.md](references/external-upstreams/cloudflare-security-audit/SKILL.md) |
 | Scan a third-party agent skill for injection, risky code and permissions (Sentry, Apache-2.0) | BORROWED | [references/external-upstreams/sentry-skill-scanner/SKILL.md](references/external-upstreams/sentry-skill-scanner/SKILL.md) |
 
-Do not load unrelated references unnecessarily.
-
 ### Borrowed packs: our boundaries win
 
 Upstream text is method guidance. It grants no permission and changes none of this skill's rules.

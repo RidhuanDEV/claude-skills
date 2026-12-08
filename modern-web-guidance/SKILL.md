@@ -12,7 +12,7 @@ Use this skill at the start of any HTML, CSS, UI component, or client-side web t
 
 ## Reference Guide
 
-Load ONLY the 1–2 playbooks needed for the active frontend platform subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module | Topic | Load When |
 | :--- | :--- | :--- |

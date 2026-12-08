@@ -915,6 +915,11 @@ ROUTING_RULES += [
         ("shadow-ai-eng", ("AI-LLM.md",), r"\bfine[- ]?tun(?:e|ing)\b[^\n.]{0,20}\b(?:model|LLM)\b"),
         ("shadow-api", ("BACKEND.md",), r"\b(?:tulis|buat|write)\b[^\n.]{0,15}\bdokumentasi\b[^\n.]{0,15}\bAPI\b"),
         ("shadow-marketing", ("PRODUCT-ANALYSIS.md",), r"\bpitch\s+deck\b"),
+        ("shadow-git", ("DEVOPS.md",),
+         r"\bdi[- ]?push\b|\b(?:commit|push)\b[^\n.]{0,20}\b(?:ke\s+(?:main|master|repo)|to\s+main|dan\s+lanjut\w*)\b"),
+        ("shadow-release", ("DEVOPS.md",), r"\b(?:terbitkan|rilis(?:kan)?)\b[^\n.]{0,30}\b(?:versi|version|v)\s*\d"),
+        ("shadow-test", ("TESTING.md",), r"\b(?:test|tes|uji)\s+clone\b"),
+        ("shadow-init", (), r"\bshadow[- ]init\b|\b(?:init|inisialisasi|insialisasi|initialize|siapkan)\b[^\n.]{0,40}\b(?:AGENTS\.md|CLAUDE\.md)"),
         ("shadow-ops", ("DEVOPS.md",),
          r"\b(?:bersihkan|hapus|clean\s*up)\b[^\n.]{0,40}\b(?:folder|direktori|build)\b[^\n.]{0,30}\bserver\b"),
     )
@@ -1347,9 +1352,9 @@ def _recommend_skill_playbooks(
     companion_skills: list[str],
     primary_skill: str,
     repo_root: Path = REPO_ROOT,
-    max_total: int = 4,
+    max_total: int | None = None,
 ) -> list[str]:
-    """2-Step Progressive Loading helper: select 1-2 matching references/*.md playbooks from loaded skills' Reference Guides."""
+    """2-Step Progressive Loading helper: select every references/*.md playbook the request matches, with no numeric limit."""
     if not companion_skills:
         return []
     prompt_tokens = _tokenize_keywords(prompt)
@@ -1357,7 +1362,7 @@ def _recommend_skill_playbooks(
     seen: set[str] = set()
 
     for skill in companion_skills:
-        if len(selected) >= max_total:
+        if max_total is not None and len(selected) >= max_total:
             break
         skill_md = repo_root / skill / "SKILL.md"
         if not skill_md.is_file():
@@ -1399,10 +1404,9 @@ def _recommend_skill_playbooks(
         candidates.sort(key=lambda item: (
             Path(item[2]).name != preferred if preferred else False, -item[0], item[1]
         ))
-        per_skill_limit = 2 if skill == primary_skill else 1
         picked = 0
         for score, _, full_rel in candidates:
-            if picked >= per_skill_limit or len(selected) >= max_total:
+            if max_total is not None and len(selected) >= max_total:
                 break
             if score > 0 or (skill == primary_skill and picked == 0):
                 selected.append(full_rel)
@@ -1592,7 +1596,7 @@ def _owner_shortlist(
 
 def route_prompt(
     prompt: str,
-    max_companion_skills: int = 10,
+    max_companion_skills: int | None = None,
     task_id: str = "TASK-AUTO",
     repo_context: dict[str, Any] | None = None,
     selected_owner: str | None = None,
@@ -1932,7 +1936,7 @@ def route_prompt(
             matched_ordered.append(skill)
             bucket.append(skill)
 
-    companion_skills = matched_ordered[:max(1, max_companion_skills)]
+    companion_skills = matched_ordered if max_companion_skills is None else matched_ordered[:max(1, max_companion_skills)]
     supporting_skills = [skill for skill in companion_skills if skill != primary_skill and skill in matched_task]
     risk_review_skills = [skill for skill in companion_skills if skill != primary_skill and skill in matched_risk]
     for skill in companion_skills:
@@ -1948,17 +1952,14 @@ def route_prompt(
 
     if not is_trivial and (companion_skills or always_on_ui):
         for lang_re, lang_ref in LANGUAGE_REF_RULES:
-            if len(matched_refs) >= 4:
-                break
             if lang_re.search(signal_text) and lang_ref not in matched_refs:
                 matched_refs.append(lang_ref)
-                break
 
     if not is_trivial and not matched_refs and companion_skills:
         matched_refs.append("CORE.md")
 
     if not is_trivial and "shadow-frontend" in companion_skills:
-        # Engineering and language guides come before long design reading, which the four-reference cap may drop.
+        # Engineering and language guides come before long design reading, which are read last.
         languages = {reference for _, reference in LANGUAGE_REF_RULES}
         detected = next((reference for pattern, reference in LANGUAGE_REF_RULES if pattern.search(signal_text)), None)
         first = ["FRONTEND.md", "sub-FRONTEND-MOBILE-STACKS.md", *([detected] if detected else [])]
@@ -2082,7 +2083,7 @@ def route_prompt(
     )
     requires_api_docs_decision = asks_generic_api_docs and readme_summary_only and not has_active_api_doc_gen
 
-    final_refs = [] if is_trivial else matched_refs[:4]
+    final_refs = [] if is_trivial else matched_refs
     if artifact_audit_owners:
         audit_playbooks = DOCUMENT_AUDIT_PLAYBOOKS if primary_skill == "shadow-doc" else EXTENSION_AUDIT_PLAYBOOKS
         recommended_playbooks = [path for path in audit_playbooks if path.split("/", 1)[0] in companion_skills]
@@ -3287,7 +3288,7 @@ def run_self_test() -> dict[str, Any]:
         if dr["primary_skill"] != "shadow-monarch":
             recorded_skills.add(dr["primary_skill"])
         ok_policy = input_policy["channel"] == "INTERACTIVE_IF_AVAILABLE" and input_policy["wait_before_dependent_work"] and not input_policy["repeat_resolved_questions"]
-        ok_budget = load_list == recorded_skills and len(load_list) <= 10 and len(routed["reference_modules"]) <= 4
+        ok_budget = load_list == recorded_skills and len(routed["reference_modules"]) == len(set(routed["reference_modules"]))
 
         results.append(
             {

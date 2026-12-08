@@ -44,7 +44,7 @@ python "shadow-pmo/scripts/pmo_governance_engine.py" --evaluate-cr path/to/cr_re
 
 ## Reference Guide
 
-Load only the specific playbook or methodology matching your active PMO governance subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -53,8 +53,6 @@ Load only the specific playbook or methodology matching your active PMO governan
 | Earned Value Management (`CPI`/`SPI`/`EAC`/`VAC`), RAID Attribution & Institutional Project Reports | [references/03-evm-tracking-raid-governance-and-project-reporting.md](references/03-evm-tracking-raid-governance-and-project-reporting.md) |
 | Deep Methodology & PMO Templates | [methodologies/CONTRACTUAL-GOVERNANCE-AND-SCHEDULE-RISK.md](methodologies/CONTRACTUAL-GOVERNANCE-AND-SCHEDULE-RISK.md) & [playbooks/PMO-DELIVERABLES-AND-CR-TEMPLATES.md](playbooks/PMO-DELIVERABLES-AND-CR-TEMPLATES.md) |
 | Deterministic PMO Governance Engine & Specialist Eval Suite | [scripts/pmo_governance_engine.py](scripts/pmo_governance_engine.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.
 
 ### Borrowed references
 

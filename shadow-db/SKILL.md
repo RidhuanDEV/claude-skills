@@ -49,5 +49,3 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Postgres query, index, connection and schema rules from Supabase (borrowed, MIT); useful on any Postgres | BORROWED | [references/external-upstreams/supabase-postgres-best-practices/SKILL.md](references/external-upstreams/supabase-postgres-best-practices/SKILL.md) |
 
 **Borrowed pack: our rules win.** It grants no database access: read-only inspection stays the default, schema or data changes need approval, and Supabase-only advice applies only to Supabase. Verify a rule against the installed Postgres version and an `EXPLAIN` before applying it.
-
-Do not load unrelated references unnecessarily.

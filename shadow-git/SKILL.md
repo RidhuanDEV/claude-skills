@@ -15,7 +15,7 @@ Use this skill whenever the **Monarch** asks to manage branches, create/inspect/
 
 ## Reference Guide
 
-Load ONLY the 1–2 modular playbooks needed for the active Git collaboration subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module | Topic | Load When |
 | :--- | :--- | :--- |

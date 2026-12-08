@@ -51,7 +51,7 @@ python "shadow-grc/scripts/grc_assurance_engine.py" --validate-findings path/to/
 
 ## Reference Guide
 
-Load only the specific playbook or methodology matching your active GRC assurance subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -60,5 +60,3 @@ Load only the specific playbook or methodology matching your active GRC assuranc
 | Risk-Based Audit Fieldwork, Design vs Operating Effectiveness (`DE`/`OE`) Sampling & 6-Part Defensible Findings | [references/03-audit-fieldwork-de-oe-sampling-and-6part-findings.md](references/03-audit-fieldwork-de-oe-sampling-and-6part-findings.md) |
 | Deep Methodology & Workpaper Templates | [methodologies/AUDIT-LIFECYCLE-AND-REGULATORY-CROSSWALK.md](methodologies/AUDIT-LIFECYCLE-AND-REGULATORY-CROSSWALK.md) & [playbooks/WORKPAPERS-AND-ASSURANCE-TEMPLATES.md](playbooks/WORKPAPERS-AND-ASSURANCE-TEMPLATES.md) |
 | Deterministic GRC Assurance Engine & Specialist Eval Suite | [scripts/grc_assurance_engine.py](scripts/grc_assurance_engine.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

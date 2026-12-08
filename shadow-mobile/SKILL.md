@@ -68,7 +68,7 @@ Bind release advice to the shipping channel, build variant and artifact digest. 
 
 ## Reference Guide
 
-Load only the specific playbook matching your active mobile security or store-release subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -78,5 +78,3 @@ Load only the specific playbook matching your active mobile security or store-re
 | Verified Universal Links / App Links (`AASA` / `assetlinks.json`), In-Place Upgrade Migrations & Maestro/Detox E2E | [references/04-deep-links-upgrade-migrations-and-maestro-e2e.md](references/04-deep-links-upgrade-migrations-and-maestro-e2e.md) |
 | Automated Mobile MASVS & Store Release Gate Auditor | [scripts/mobile_release_gate.py](scripts/mobile_release_gate.py) (`python shadow-mobile/scripts/mobile_release_gate.py --self-test`) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

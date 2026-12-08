@@ -64,6 +64,7 @@ UPGRADED_SPECIALIST_SKILLS = {
     "shadow-grc",
     "shadow-handover",
     "shadow-illustration",
+    "shadow-init",
     "shadow-integrate",
     "shadow-maintain",
     "shadow-marketing",

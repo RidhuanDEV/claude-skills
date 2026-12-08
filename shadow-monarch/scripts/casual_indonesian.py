@@ -16,8 +16,15 @@ VERBS = {
     "pasangin": "pasang", "kerjain": "implementasikan", "gabungin": "merge", "balikin": "rollback", "naikin": "deploy",
     "simpen": "simpan", "nyimpen": "menyimpan",
 }
+# Chat abbreviations, expanded so the rules and the example model see ordinary words.
+ABBREVIATIONS = {
+    "yg": "yang", "udh": "sudah", "sdh": "sudah", "sudh": "sudah", "blm": "belum", "bs": "bisa", "gmn": "bagaimana", "jg": "juga",
+    "utk": "untuk", "dgn": "dengan", "tdk": "tidak", "sya": "saya", "dlu": "dulu", "krn": "karena", "krna": "karena",
+    "sprti": "seperti", "tlong": "tolong", "tlg": "tolong", "knp": "kenapa", "brrti": "berarti", "trs": "terus", "tpi": "tapi",
+    "jdi": "jadi", "dri": "dari", "bnyk": "banyak", "brau": "baru", "ttp": "tetap", "masi": "masih", "sja": "saja", "lg": "lagi",
+}
 WORDS = {
-    "ga": "tidak", "gak": "tidak", "gk": "tidak", "nggak": "tidak", "ngga": "tidak", "enggak": "tidak",
+    "ga":"tidak", "gak": "tidak", "gk": "tidak", "nggak": "tidak", "ngga": "tidak", "enggak": "tidak",
     "lemot": "lambat", "lelet": "lambat", "lola": "lambat", "dobel": "duplikat", "ribet": "rumit", "amburadul": "berantakan",
 }
 PHRASES: tuple[tuple[str, str], ...] = (
@@ -52,7 +59,20 @@ SYMPTOMS: tuple[tuple[str, str], ...] = (
                         r"\b(?:native|ganti|buat|tambah)\b[^\n.]{0,40}\b(?:dropdown|modal|date\s*picker|toast|combobox)\b"),
     ("shadow-db", r"\bquery\b[^\n.]{0,40}\blambat\b|\blambat\b[^\n.]{0,40}\bquery\b"),
     ("shadow-api", r"\b(?:buat|tambah)\b[^\n.]{0,20}\b(?:endpoint|API)\b"),
-    ("shadow-debug", r"\b(?:lambat|sering\s+gagal|suka\s+gagal|error\b[^\n.]{0,20}\b(?:random|acak)|tiba[- ]tiba)\b"),
+    # Everyday work requests, still only when nothing else matched.
+    ("shadow-release", r"\b(?:terbitkan|publish|rilis(?:kan)?)\b[^\n.]{0,30}\b(?:versi|version|v\d)|\b(?:versi|version)\s+\d+\b[^\n.]{0,20}\bterbit"),
+    ("shadow-sec", r"\b(?:mencurigakan|jahat|malware|karantina\w*)\b|\b(?:scan|audit)\b[^\n.]{0,40}\b(?:file|akses|script|skrip|aman\w*|keamanan|skill)\b|"
+                   r"\bsiapa\s+yang\s+menjalankan\b|\bshadow\s+sec\b"),
+    ("shadow-ops", r"\bbackup\b[^\n.]{0,40}\b(?:key|kunci|folder|drive|server)\b|\b(?:ssh|vps)\b[^\n.]{0,40}\b(?:server|hapus|ubah|setup|atur)\b|"
+                   r"\b(?:hapus|bersihkan)\b[^\n.]{0,50}\b(?:docker|server|cache\s+build)\b|\b(?:batasi|limit)\b[^\n.]{0,30}\b(?:cpu|ram|memori|disk)\b|"
+                   r"\bpassword\s+authentication\b|\bserver\b[^\n.]{0,30}\b(?:upgrade|core)\b"),
+    ("shadow-frontend", r"\b(?:component|komponen)\b[^\n.]{0,60}\b(?:native|custom\w*)\b"),
+    ("shadow-git", r"\b(?:commit|push|pull|merge|rebase)\b"),
+    ("shadow-quality", r"\b(?:enhance|tingkatkan)\b[^\n.]{0,20}\b(?:quality|kualitas)\b|\buji\s+routing\b"),
+    ("shadow-plan", r"\b(?:checklist|list\s*kan)\b[^\n.]{0,60}\b(?:pengerjaan|task|enhancement|done|belum)\b|"
+                    r"\b(?:enhancement|task)\b[^\n.]{0,40}\b(?:checklist|belum)\b"),
+    ("shadow-test", r"\b(?:test|tes|uji)\b[^\n.]{0,40}\b(?:clone|file|PASS)\b"),
+    ("shadow-debug", r"\b(?:lambat|sering\s+gagal|suka\s+gagal|error\b[^\n.]{0,20}\b(?:random|acak)|tiba[- ]tiba|time\s*out)\b"),
 )
 _SYMPTOMS = tuple((skill, re.compile(pattern, re.IGNORECASE)) for skill, pattern in SYMPTOMS)
 
@@ -69,8 +89,8 @@ _ARTICLE = re.compile(rf"\b{ARTICLE_NOUNS}\b", re.IGNORECASE)
 _WORD = re.compile(r"[A-Za-z]+")
 # Without one of these the text is not casual Indonesian and is returned untouched.
 _MARKERS = re.compile(
-    r"\b(?:dong|nih|sih|deh|gue|gw|lo|lu|banget|udah|belom|gimana|kalo|biar|pake|doang|aja|nya|abis|"
-    + "|".join(sorted({*VERBS, *WORDS}, key=len, reverse=True))
+    r"\b(?:dong|nih|sih|deh|gue|gw|lo|lu|banget|udah|belom|gimana|kalo|biar|pake|doang|aja|nya|abis|oiya|oke|ya|kah|"
+    + "|".join(sorted({*VERBS, *WORDS, *ABBREVIATIONS}, key=len, reverse=True))
     + rf"|{NOUNS}nya|tampilan\w*|pop[- ]?up|bawaan\s+browser)\b",
     re.IGNORECASE,
 )
@@ -85,7 +105,7 @@ def normalize(text: str) -> str:
     result = _ARTICLE.sub(lambda match: match[1], result)
     for pattern, value in _PHRASES:
         result = pattern.sub(value, result)
-    table = {**VERBS, **WORDS}
+    table = {**VERBS, **WORDS, **ABBREVIATIONS}
     result = _WORD.sub(lambda match: table.get(match[0].lower(), match[0]), result)
     for pattern, value in _PHRASES:  # a verb rewrite can complete a phrase, for example "naikin ... server"
         result = pattern.sub(value, result)

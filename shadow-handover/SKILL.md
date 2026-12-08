@@ -60,7 +60,7 @@ For a contracted operator handover with a local release artifact, run `python sc
 
 ## Reference Guide
 
-Load only the specific playbook matching your active client handover subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -71,5 +71,3 @@ Load only the specific playbook matching your active client handover subtask:
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-handover/scripts/..."`, and keep data paths relative to the project.
-
-Do not load unrelated references unnecessarily.

@@ -27,7 +27,7 @@ Before exposing a port or handling secrets, review with `/shadow-sec`. Running a
 
 ## Reference Guide
 
-Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the active infrastructure subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module / Standard | Topic | Load When |
 | :--- | :--- | :--- |

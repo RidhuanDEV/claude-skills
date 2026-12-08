@@ -42,8 +42,6 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Transactional Outbox vs Debezium CDC, `max_slot_wal_keep_size` & monotonic upserts | ADVANCED | [references/05-cdc-outbox-and-event-time-pipelines.md](references/05-cdc-outbox-and-event-time-pipelines.md) |
 | Idempotent system vs prod-blocked demo seeds, streaming CSV/formula defense & partition retention | OPERATIONAL | [references/06-deterministic-seeds-bulk-io-and-retention.md](references/06-deterministic-seeds-bulk-io-and-retention.md) |
 
-Do not load unrelated references unnecessarily.
-
 ### Borrowed references
 
 **Our rules win.** dbt packs apply only to dbt projects. Running against a warehouse costs money and changes data: ask first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.

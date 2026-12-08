@@ -29,7 +29,7 @@ Use this skill at the start of any new project, client brief, TOR/KAK analysis, 
 
 ## 1b. Foreign-Key Reference Routing (PM Discovery, Strategy & Research Packs)
 
-Load only the specific reference file needed for deep discovery or strategic framing:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 - **Evidence & JTBD Framing**: [`shadow-design/references/ai-product-designer-skill-pack/01-discovery-and-evidence.md`](../shadow-design/references/ai-product-designer-skill-pack/01-discovery-and-evidence.md)
 - **Assumption Identification & Prioritization (`Value | Usability | Viability | Feasibility | Ethics`)**: [`identify-assumptions-existing/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/identify-assumptions-existing/SKILL.md), [`identify-assumptions-new/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/identify-assumptions-new/SKILL.md) & [`prioritize-assumptions/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/prioritize-assumptions/SKILL.md)
 - **Opportunity Solution Tree & Experiment Design (XYZ Hypothesis / Pretotyping)**: [`opportunity-solution-tree/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/opportunity-solution-tree/SKILL.md), [`brainstorm-experiments-existing/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-experiments-existing/SKILL.md) & [`brainstorm-experiments-new/SKILL.md`](../shadow-design/references/external-upstreams/pm-skills/pm-product-discovery/skills/brainstorm-experiments-new/SKILL.md)
@@ -79,7 +79,7 @@ Paths in these commands start at the skills folder. From a project, put that fol
 
 ## Reference Guide
 
-Load only the specific playbook matching your active Stage 1 Discovery subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -87,8 +87,6 @@ Load only the specific playbook matching your active Stage 1 Discovery subtask:
 | Atomic Functional Requirements (`FR-*`), State Transition Tables & 4-Path Gherkin Acceptance Criteria | [references/02-functional-requirements-and-gherkin-acceptance.md](references/02-functional-requirements-and-gherkin-acceptance.md) |
 | Quantified NFR Contracts (`ISO 25010`, `ASVS 5.0`, `UU PDP`, `RPO/RTO`) & 5-Dimension Assumption Risk Matrices | [references/03-quantified-nfr-and-assumption-risk-matrices.md](references/03-quantified-nfr-and-assumption-risk-matrices.md) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.
 
 ### Borrowed references
 

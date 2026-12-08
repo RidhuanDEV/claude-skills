@@ -69,7 +69,7 @@ Always provide a Mermaid `flowchart LR` dependency graph showing execution waves
 
 ## Reference Guide
 
-Load only the specific playbook matching your active sprint planning subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -80,5 +80,3 @@ Load only the specific playbook matching your active sprint planning subtask:
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
 Paths in these commands start at the skills folder. From a project, put that folder in front, for example `python "<skills>/shadow-plan/scripts/..."`, and keep data paths relative to the project.
-
-Do not load unrelated references unnecessarily.

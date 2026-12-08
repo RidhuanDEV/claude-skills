@@ -145,7 +145,7 @@ python "$ShadowDocRoot/scripts/reference_verifier.py" --self-test
 
 ## Reference Guide
 
-Load only the specific playbook or schema reference matching your active document-engineering subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -155,5 +155,3 @@ Load only the specific playbook or schema reference matching your active documen
 | Canonical Schema, 20-Template Catalog & Full v2.0 PRD/SRS | [schemas/canonical-document.schema.json](schemas/canonical-document.schema.json), [TEMPLATE_CATALOG.md](TEMPLATE_CATALOG.md) & [requirements/SHADOW_DOC_V2_PRD_SRS.md](requirements/SHADOW_DOC_V2_PRD_SRS.md) |
 | Core Engine, Generator Discovery & Citation Safety Verifier Scripts | [scripts/doc_scaffold.py](scripts/doc_scaffold.py), [scripts/doc_orchestrator.py](scripts/doc_orchestrator.py) & [scripts/reference_verifier.py](scripts/reference_verifier.py) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

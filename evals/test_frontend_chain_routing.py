@@ -21,13 +21,12 @@ def route(prompt: str) -> tuple[str, list[str], list[str], list[str]]:
 
 class FrontendChainTests(unittest.TestCase):
     def test_a_ui_ux_fix_chains_design_into_frontend_with_engineering_guides(self):
-        for prompt in ("fix ui ux halaman katalog", "fix UI/UX aplikasi OtakuVault", "redesign UX halaman detail anime"):
+        for prompt in ("fix ui ux halaman katalog", "fix UI/UX aplikasi toko buku", "redesign UX halaman detail anime"):
             with self.subTest(prompt=prompt):
                 primary, supporting, _, refs = route(prompt)
                 self.assertEqual(primary, "shadow-design")
                 self.assertIn("shadow-frontend", supporting)
                 self.assertLessEqual(ENGINEERING_REFS, set(refs))
-                self.assertLessEqual(len(refs), 4)
 
     def test_component_work_is_owned_by_frontend(self):
         for prompt in (

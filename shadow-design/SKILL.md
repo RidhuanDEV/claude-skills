@@ -51,7 +51,7 @@ For a poll retry or multi-page Q&A handoff, [workshop_snapshot.py](scripts/works
 
 ## Reference Guide
 
-Load only the specific chapters or upstream entrypoints needed for the active design subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Design Phase / Topic | Reference File |
 |---|---|
@@ -74,8 +74,6 @@ Load only the specific chapters or upstream entrypoints needed for the active de
 | **Upstream Pack**: Designer Skills (`Owl-Listener/designer-skills`, MIT, `T1`) | [`references/external-upstreams/designer-skills/README.md`](references/external-upstreams/designer-skills/README.md) (`design-research`, `ux-strategy`, `interaction-design`, `ui-design`, `design-systems`, `visual-critique`, `prototyping-testing`, `design-ops`, `designer-toolkit`) |
 | Feature Design Spec & UX Review Templates | [`templates/FEATURE-DESIGN.md`](templates/FEATURE-DESIGN.md) & [`templates/UX-REVIEW.md`](templates/UX-REVIEW.md) |
 | Local Method Resolver, Workshop Snapshot & Specialist Eval Suite | [`scripts/resolve_method.py`](scripts/resolve_method.py), [`scripts/workshop_snapshot.py`](scripts/workshop_snapshot.py) & [`evaluations.md`](evaluations.md) |
-
-Do not load unrelated references unnecessarily.
 
 ### 0b. UX flow routing (`ux-flow-skills`)
 

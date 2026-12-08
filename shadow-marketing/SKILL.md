@@ -28,7 +28,7 @@ Get these from the user or the product. Mark a missing one `[ASSUMPTION]` and sa
 
 ## Reference Guide
 
-Load only the one or two packs the task needs. They are borrowed from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT), written for English-language SaaS; adapt examples to the product and market.
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Reference | Topic | Load When |
 | :--- | :--- | :--- |

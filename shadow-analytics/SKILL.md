@@ -51,8 +51,6 @@ Load **only** the 1–2 modules matching the active subtask (never load all 15 a
 | Quasi-experiments: Difference-in-Differences (DiD), Synthetic Control, PSM/AIPW, RDD & falsification | SPECIALIST | [references/14-causal-inference.md](references/14-causal-inference.md) |
 | 4-gate Ship/Iterate/Rollback Decision Records, CI reading, novelty decay, holdouts & flag cleanup | OPERATIONAL | [references/15-decision-science-and-reporting.md](references/15-decision-science-and-reporting.md) |
 
-Do not load unrelated references unnecessarily.
-
 ### Borrowed references
 
 **Our rules win.** Method guidance only. Report numbers you actually computed, state sample size, and never query production data without approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.

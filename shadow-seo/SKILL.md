@@ -31,7 +31,7 @@ Scenario evaluation benchmarks: [`evaluations.md`](evaluations.md) (8 graded rea
 
 ## Reference Guide
 
-Load ONLY the 1–2 modules matching the active task or incident symptom:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Symptom | Tier | Load Reference |
 | :--- | :---: | :--- |
@@ -47,5 +47,3 @@ Load ONLY the 1–2 modules matching the active task or incident symptom:
 | AI search / GEO, AI crawler `robots.txt` split & experimental `/llms.txt` evaluation | `SPECIALIST` | [10-geo-and-ai-search-visibility.md](references/10-geo-and-ai-search-visibility.md) |
 | Sudden index/traffic drop RCA, Search Console triage & bot log alerting | `OPERATIONAL` | [11-seo-observability-and-auditing.md](references/11-seo-observability-and-auditing.md) |
 | Automated CI SEO release gates, `CODEOWNERS`, staging checks & post-deploy smoke | `OPERATIONAL` | [12-seo-testing-and-release-governance.md](references/12-seo-testing-and-release-governance.md) |
-
-Do not load unrelated references unnecessarily.

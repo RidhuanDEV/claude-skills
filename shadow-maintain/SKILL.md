@@ -55,7 +55,7 @@ Paths in these commands start at the skills folder. From a project, put that fol
 
 ## Reference Guide
 
-Load only the specific playbook matching your active post-production maintenance subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -63,5 +63,3 @@ Load only the specific playbook matching your active post-production maintenance
 | Surgical Hotfix Minimalism, Red-Before-Green Regression Proof & Post-Hotfix Back-Merge Sync | [references/02-surgical-hotfix-and-regression-gates.md](references/02-surgical-hotfix-and-regression-gates.md) |
 | Blameless 5-Why Postmortem (RCA), Verifiable CAPA Controls & Monthly Harwat / OMKT Maintenance Cycle | [references/03-blameless-rca-capa-and-monthly-harwat.md](references/03-blameless-rca-capa-and-monthly-harwat.md) |
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

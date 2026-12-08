@@ -46,5 +46,3 @@ Load **only** the 1–2 modules matching the active subtask (never load all 4 at
 | Backdating, retroactive corrections or a change touching settled data | CORE | Load **both** 03 (guards and adjustment records) and 01 (which contexts own and consume the record) |
 | Closed FSM `ALLOWED_TRANSITIONS`, maker-checker approvals, backdating & cancellation guards | CORE | [references/03-finite-state-machines-and-cancellation-policies.md](references/03-finite-state-machines-and-cancellation-policies.md) |
 | Domain vs versioned integration events (Outbox), fail-closed ACL adapters & property/FSM testing | ADVANCED | [references/04-domain-events-acl-and-invariant-testing.md](references/04-domain-events-acl-and-invariant-testing.md) |
-
-Do not load unrelated references unnecessarily.

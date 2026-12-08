@@ -41,5 +41,3 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Hybrid RAG runtime, static prefix prompt caching, `<retrieved_context>` delimiters & 5-stage TTFT | ADVANCED | [references/04-hybrid-rag-runtime-and-prompt-caching.md](references/04-hybrid-rag-runtime-and-prompt-caching.md) |
 | Cancellable SSE streaming (`AbortController`), Nginx zero-buffering headers & typed stream frames | ADVANCED | [references/05-streaming-sse-ux-and-cancellation.md](references/05-streaming-sse-ux-and-cancellation.md) |
 | Hardened stdio/HTTP MCP servers (`stderr` logs, `realpathSync` jail, EOF exit) & incident triage | SPECIALIST | [references/06-mcp-server-engineering-and-troubleshooting.md](references/06-mcp-server-engineering-and-troubleshooting.md) |
-
-Do not load unrelated references unnecessarily.

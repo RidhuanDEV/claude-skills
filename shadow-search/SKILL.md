@@ -10,7 +10,7 @@ description: "Use when tuning search retrieval, BM25, vector ANN, RRF, rank metr
 
 ## Reference Guide
 
-Load ONLY the 1–2 modular playbooks needed for the active search subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module | Topic | Load When |
 | :--- | :--- | :--- |

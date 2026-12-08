@@ -101,7 +101,9 @@ class OrchestrationAndEvalContractTests(unittest.TestCase):
         self.assertEqual(typo["disclosure_metrics"]["loaded_ref_count"], 0)
         self.assertEqual(typo["disclosure_metrics"]["estimated_loaded_bytes"], 0)
         self.assertGreater(multi["disclosure_metrics"]["estimated_loaded_bytes"], 0)
-        self.assertLessEqual(multi["disclosure_metrics"]["loaded_ref_count"], 4)
+        # No numeric cap on references (owner decision, 1.0.0): a multi-domain request loads every matching guide once.
+        self.assertGreater(multi["disclosure_metrics"]["loaded_ref_count"], 1)
+        self.assertEqual(len(multi["reference_modules"]), len(set(multi["reference_modules"])))
 
     def test_x01_x06_baseline_manifest_and_empty_evidence_cannot_pass(self) -> None:
         manifest_path = REPO_ROOT / "evals" / "fixtures" / "baseline-comparison-manifest.json"

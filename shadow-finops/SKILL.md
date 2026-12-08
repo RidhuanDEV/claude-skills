@@ -51,7 +51,7 @@ Report every optimization with **Current Cost / Risk -> Concrete Change -> Estim
 
 ## Reference Guide
 
-Load only the specific playbook matching your active FinOps subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Task / Scenario | Load Reference |
 | :--- | :--- |
@@ -60,5 +60,3 @@ Load only the specific playbook matching your active FinOps subtask:
 | Cloud, Kubernetes (`requests`/`limits`/HPA), NAT/VPC Gateway Egress, Storage Lifecycle & Non-Prod Hygiene | [references/03-cloud-kubernetes-egress-and-storage-optimization.md](references/03-cloud-kubernetes-egress-and-storage-optimization.md) |
 | Tiered Budgets (`50%/80%/100%`), Hourly Anomaly Burn Alerts, Graceful AI Degradation & CI FinOps Gates | [references/04-budgets-burn-alerts-and-automated-finops-gates.md](references/04-budgets-burn-alerts-and-automated-finops-gates.md) |
 | Deterministic FinOps Cost & Prompt Auditor + Specialist Eval Suite | [scripts/finops_cost_auditor.py](scripts/finops_cost_auditor.py) & [evaluations.md](evaluations.md) |
-
-Do not load unrelated references unnecessarily.

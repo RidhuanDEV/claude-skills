@@ -37,7 +37,7 @@
 Every non-trivial task routed via `shadow-monarch/scripts/skill_router.py` produces a structured Decision Record enforcing:
 - **Accountability:** Exactly one `primary_skill` owns final technical synthesis; `supporting_skills` and `risk_review_skills` contribute scoped inputs without contradicting the owner's boundaries.
 - **Budget Discipline:** Total active companion skills `<= 10`; loaded `reference_modules <= 4`; trivial tasks load `0` reference modules.
-- **2-Step Progressive Disclosure:** Load `SKILL.md`, inspect `## Reference Guide`, and load only the `1–2` `references/*.md` files matching the active subtask.
+- **2-Step Progressive Disclosure:** Load `SKILL.md`, inspect `## Reference Guide`, and load every `references/*.md` file matching the active subtask.
 - **Safety & Approval Boundary:** `permission_policy.max_auto_level` bounds execution (`L0_READ_ONLY` for code review; `L1_SAFE_VERIFICATION` for local unit/offline checks; explicit Monarch approval mandatory for `L2`/`L3`/`L4`).
 
 ---

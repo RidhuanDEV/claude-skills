@@ -12,7 +12,7 @@ Use this skill when designing or debugging data fetching and caching layers acro
 
 ## Reference Guide
 
-Load ONLY the 1–2 modular playbooks needed for the active caching subtask:
+Load every module the task touches; there is no numeric limit. Skip modules unrelated to the task.
 
 | Module | Topic | Load When |
 | :--- | :--- | :--- |

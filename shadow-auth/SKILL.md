@@ -43,5 +43,3 @@ Load **only** the 1–2 modules matching the active subtask (never load all 8 at
 | Deny-by-default RBAC/ABAC/ReBAC (Zanzibar Zookie), multi-tenant anti-IDOR & mass-assignment guard | CORE | [references/06-authz-rbac-abac-rebac-and-multi-tenant.md](references/06-authz-rbac-abac-rebac-and-multi-tenant.md) |
 | Local SSO SDK (`your-org-sso`) preservation, cookie+JWKS coexistence, M2M mTLS/DPoP & hashed API keys | SPECIALIST | [references/07-sso-sdk-coexistence-and-m2m.md](references/07-sso-sdk-coexistence-and-m2m.md) |
 | Append-only `security_audit_logs`, 5-case policy test matrix & search/RAG policy-revision handoff | OPERATIONAL | [references/08-audit-trails-and-auth-security-testing.md](references/08-audit-trails-and-auth-security-testing.md) |
-
-Do not load unrelated references unnecessarily.

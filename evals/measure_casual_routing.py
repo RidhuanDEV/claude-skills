@@ -19,6 +19,7 @@ import skill_router  # noqa: E402
 
 FIXTURE = ROOT / "evals" / "fixtures" / "routing-casual-id-2026-12-08.json"
 HELD_OUT = ROOT / "evals" / "fixtures" / "routing-casual-id-heldout-2026-12-08.json"
+OWNER_STYLE = ROOT / "evals" / "fixtures" / "routing-owner-style-2026-12-08.json"
 
 
 def selected(prompt: str) -> list[str]:
@@ -44,6 +45,13 @@ def main() -> int:
     report("casual-id-heldout", held["owner"], False)
     noisy = sum(selected(prompt)[0] != "shadow-monarch" for prompt in held["no_specialist"])
     print(f"casual-id-heldout small talk sent to a specialist: {noisy}/{len(held['no_specialist'])}")
+    # Modeled on the maintainer's chat phrasing, without real incident details. Used to improve the router, so it is a
+    # development set, not an accuracy measure.
+    style = json.loads(OWNER_STYLE.read_text(encoding="utf-8"))
+    report("owner-style (development)", style["owner"], args.show_misses)
+    noisy = [prompt for prompt in style["no_specialist"] if selected(prompt)[0] != "shadow-monarch"]
+    print(f"owner-style acknowledgements sent to a specialist: {len(noisy)}/{len(style['no_specialist'])}"
+          + (f" {noisy}" if args.show_misses and noisy else ""))
     return 0
 
 
