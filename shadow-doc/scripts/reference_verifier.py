@@ -73,7 +73,13 @@ TEXT_DANGEROUS_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("HTML <script> tag", re.compile(r"<\s*script\b", re.IGNORECASE)),
     ("HTML <iframe>/<object>/<embed>/<applet> tag", re.compile(r"<\s*(?:iframe|object|embed|applet)\b", re.IGNORECASE)),
     ("Inline event handler (onload/onerror/onclick)", re.compile(r"\bon(?:load|error|click|mouseover|focus)\s*=", re.IGNORECASE)),
-    ("javascript: or vbscript: URI", re.compile(r"\b(?:javascript|vbscript|data:text/html)\s*:", re.IGNORECASE)),
+    # A URI has something right after the colon, or sits in a link or attribute; prose such as "raw JavaScript:" is not one.
+    ("javascript: or vbscript: URI", re.compile(
+        r"\b(?:javascript|vbscript):(?=[^\s`'\"*_)\]|])"
+        r"|(?:\b(?:href|src|action|formaction)\s*=\s*[\"']?|\]\(\s*<?)\s*(?:javascript|vbscript)\s*:"
+        r"|\bdata:text/html[;,]",
+        re.IGNORECASE,
+    )),
 ]
 
 MAX_FILE_BYTES = 100 * 1024 * 1024  # 100 MB

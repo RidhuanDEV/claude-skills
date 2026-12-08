@@ -51,7 +51,7 @@ Load ONLY the 1–2 playbooks or vendored OWASP/H5BP standards needed for the ac
 
 ### Borrowed references
 
-**Our rules win.** Vendor packs apply only when the project uses that platform. Deploying or changing cloud resources needs approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+**Our rules win.** Vendor packs apply only when the project uses that platform. Deploying or changing cloud resources needs approval, including creating repository links. Do not run the `rm -rf` lines in the Google deploy pack: clone into a new folder instead. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
 
 - [cloudflare-workers-best-practices](references/external-upstreams/cloudflare-workers-best-practices/SKILL.md) from `cloudflare/skills`
 - [cloudflare-wrangler](references/external-upstreams/cloudflare-wrangler/SKILL.md) from `cloudflare/skills`

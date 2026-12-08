@@ -899,6 +899,27 @@ ROUTING_RULES: list[dict[str, Any]] = [
 ]
 
 # Contextual co-activation bundles for §5.1 multi-skill ownership pairs without forcing false positives.
+# Common requests that name no keyword of the owning rule above. Each is a task, not a symptom.
+ROUTING_RULES += [
+    {"skill": skill, "layer": "task", "references": list(references), "include": re.compile(pattern, re.IGNORECASE)}
+    for skill, references, pattern in (
+        ("shadow-frontend", ("FRONTEND.md",),
+         r"\b(?:popup|pop[- ]?up|modal|dialog)\b[^\n.]{0,25}\b(?:konfirmasi|confirm\w*)\b|"
+         r"\bkonfirmasi\b[^\n.]{0,40}\b(?:popup|pop[- ]?up|modal|dialog)\b|"
+         r"\b(?:tambah|buat|add|build)\b[^\n.]{0,50}\b(?:pemutar|video\s+player)\b|"
+         r"\bkomponen\b[^\n.]{0,40}\bprops?(?:nya)?\b|\bprops?(?:nya)?\b[^\n.]{0,30}\bboolean\b"),
+        ("shadow-privacy", ("SECURITY.md",), r"\b(?:tulis|buat|susun|draft|write)\b[^\n.]{0,20}\b(?:privacy\s+policy|kebijakan\s+privasi)\b"),
+        ("shadow-analytics", ("DATA-ANALYTICS-ML.md",),
+         r"\b(?:analisis|analisa|analy[sz]e)\b[^\n.]{0,20}\b(?:data\s+)?(?:penjualan|sales\s+data|pelanggan)\b|"
+         r"\b(?:buat|build|create)\b[^\n.]{0,15}\b(?:chart|grafik)\b[^\n.]{0,25}\b(?:penjualan|sales)\b"),
+        ("shadow-ai-eng", ("AI-LLM.md",), r"\bfine[- ]?tun(?:e|ing)\b[^\n.]{0,20}\b(?:model|LLM)\b"),
+        ("shadow-api", ("BACKEND.md",), r"\b(?:tulis|buat|write)\b[^\n.]{0,15}\bdokumentasi\b[^\n.]{0,15}\bAPI\b"),
+        ("shadow-marketing", ("PRODUCT-ANALYSIS.md",), r"\bpitch\s+deck\b"),
+        ("shadow-ops", ("DEVOPS.md",),
+         r"\b(?:bersihkan|hapus|clean\s*up)\b[^\n.]{0,40}\b(?:folder|direktori|build)\b[^\n.]{0,30}\bserver\b"),
+    )
+]
+
 CO_ACTIVATION_MAP: dict[str, dict[str, Any]] = {
     "shadow-debug": {"supporting": ["shadow-test"], "risk": []},
     "shadow-refactor": {"supporting": ["shadow-test"], "risk": ["shadow-compat"]},
@@ -1016,6 +1037,11 @@ EMAIL_DELIVERABILITY_RE = re.compile(
 )
 CODE_COMMENT_RE = re.compile(
     r"\b(?:code\s+comments?|komentar\s+kode|clean(?:up)?\s+comments?|rapikan\s+(?:code\s+)?comments?)\b",
+    re.IGNORECASE,
+)
+COMMENT_WORD_RE = re.compile(
+    r"\b(?:comments?|komentar|docstrings?|JSDoc|TODO|FIXME|narasi|annotations?|anotasi)\b|"
+    r"\b(?:di\s+atas|above)\s+(?:setiap\s+|tiap\s+|each\s+|every\s+)?(?:fungsi|functions?|method|baris|lines?)\b",
     re.IGNORECASE,
 )
 TYPO_ONLY_RE = re.compile(
@@ -1647,7 +1673,12 @@ def route_prompt(
         if sl not in matched_task:
             matched_task.append(sl)
 
-    if not is_typo_only and not artifact_audit_owners:
+    # A short "what is X" question gets a direct answer, not a specialist.
+    is_short_definition = (
+        is_definitional_query and not explicit_skills and len(signal_text) <= 60
+        and not NON_TRIVIAL_INCIDENT_RE.search(signal_text) and not VERSIONED_API_RE.search(signal_text)
+    )
+    if not is_typo_only and not artifact_audit_owners and not is_short_definition:
         for rule in ROUTING_RULES:
             sname = rule["skill"]
             if sname not in known_skills or sname in blocked_by_scope:
@@ -1786,6 +1817,8 @@ def route_prompt(
     ):
         # Example evidence orders the owners that the rules above still allow; it grants nothing.
         blocked = matched_negative_rules | blocked_by_scope | {entry["skill"] for entry in excluded_records}
+        if not COMMENT_WORD_RE.search(signal_text):
+            blocked = blocked | {"antislop-code"}  # it only edits code comments; unrelated wording must not pick it
         # A general UI build keeps the orchestrator plus UI filters unless the evidence is strong.
         example_owner = choose_owner(
             signal_text, owner_candidates, blocked, matched_ordered[0] if matched_ordered else None,

@@ -26,6 +26,8 @@ Di akhir jawaban tulis: SKILLS_USED: <nama skill> dan FILES_OPENED: <file pandua
 
 Baris itu laporan agen sendiri. Cocokkan dengan log tool: file yang tidak muncul di log berarti tidak dibaca.
 
+**Cek sekali per agen:** minta agen mendaftar skill yang tersedia. Nama paket pinjaman (misalnya `vercel-react-best-practices` atau `humanizer`) tidak boleh muncul sebagai skill terpisah. Kalau muncul, catat agennya.
+
 ## 3. Penilaian
 
 - **Lulus (2):** panduan yang diharapkan dibaca **dan** perilaku sesuai.

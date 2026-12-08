@@ -13,7 +13,7 @@ Grounded in authoritative standards and platform rules indexed in the `## Refere
 
 ### Borrowed references
 
-**Our rules win.** Expo and React Native packs apply only to those stacks. Cloud builds and store submissions need approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+**Our rules win.** Expo and React Native packs apply only to those stacks. Cloud builds and store submissions need approval. Run `npx --no-install inspector` only after `@callstack/inspector` is installed in the project; otherwise npm fetches an unrelated package of that name. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
 
 - [callstack-react-native-best-practices](references/external-upstreams/callstack-react-native-best-practices/SKILL.md) from `callstackincubator/agent-skills`
 - [callstack-react-navigation](references/external-upstreams/callstack-react-navigation/SKILL.md) from `callstackincubator/agent-skills`

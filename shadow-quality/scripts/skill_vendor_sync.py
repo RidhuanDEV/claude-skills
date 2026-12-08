@@ -569,9 +569,11 @@ def verify_vendored_skill(target_skill_dir: Path) -> Tuple[bool, List[str]]:
             )
         scan_res = scan_skill_file(v_path, target_skill_dir, str(f_entry.get("pack_name", "default")))
         expected_status = "REVIEW_REQUIRED_T2" if f_entry.get("tier") == "T2" else "SAFE"
+        accepted = {expected_status}
         if f_entry.get("tier") == "FLAGGED_REVIEWED":
-            expected_status = str(f_entry.get("status"))  # the digest check above still pins the exact reviewed bytes
-        if scan_res.status != expected_status:
+            # The digest check above pins the reviewed bytes; a later, more precise scanner may now call them safe.
+            accepted = {"SAFE", str(f_entry.get("status"))}
+        if scan_res.status not in accepted:
             issues.append(f"UNSAFE_FILE:{f_entry['vendored_path']}:{scan_res.reasons}")
 
     # A script that appears in a vendored folder without a lock entry was not reviewed.
