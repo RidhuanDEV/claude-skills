@@ -43,6 +43,10 @@ MAX_STAGE_BYTES = 200 * 1024 * 1024
 MAX_FETCH_BYTES = 5 * 1024 * 1024
 MAX_PULL_BYTES = 20 * 1024 * 1024
 REMOTE_MARKER = "SHADOW_REMOTE_QUARANTINE=1"
+# Work on the host may use at most this share of its cores, at low priority, so anything else running there wins.
+CPU_PERCENT = 80
+CPU_LIMIT = f"cores=$(( $(nproc) * {CPU_PERCENT} / 100 )) && cores=$(( cores > 0 ? cores : 1 ))"
+LIMITED = "nice -n 10 taskset -c 0-$((cores - 1))"  # children inherit it; containers started by Docker do not
 URL_RE = re.compile(r"https://[A-Za-z0-9][A-Za-z0-9.-]*/[A-Za-z0-9._~/+-]+")
 TEXT_PATTERNS = ("*.md", "LICENSE*", "LICENCE*", "COPYING*")
 EXIT_NOT_CONFIGURED, EXIT_UNREACHABLE, EXIT_REFUSED = 3, 4, 5
@@ -167,7 +171,7 @@ def run_remote(alias: str, run_id: str, command: list[str], timeout: int) -> int
     ensure_remote(alias)
     line = " ".join(shlex.quote(part) for part in command)
     # The marker tells the audit tools they are running on the quarantine host, not on the machine that holds your files.
-    remote = f"cd -- {shlex.quote(directory)} && {REMOTE_MARKER} timeout {timeout} bash -c {shlex.quote(line)}"
+    remote = f"cd -- {shlex.quote(directory)} && {CPU_LIMIT} && {REMOTE_MARKER} {LIMITED} timeout {timeout} bash -c {shlex.quote(line)}"
     return _ssh(alias, remote).returncode
 
 
@@ -180,7 +184,7 @@ def clone(alias: str, url: str, timeout: int) -> int:
     ensure_remote(alias)
     run_id = new_run_id()
     directory = run_dir(run_id)
-    command = (f"mkdir -p -- {shlex.quote(directory)} && GIT_TERMINAL_PROMPT=0 timeout {timeout} "
+    command = (f"mkdir -p -- {shlex.quote(directory)} && {CPU_LIMIT} && GIT_TERMINAL_PROMPT=0 {LIMITED} timeout {timeout} "
                f"git -c core.hooksPath=/dev/null -c protocol.file.allow=never clone --depth 1 --no-tags -- "
                f"{shlex.quote(url)} {shlex.quote(directory + '/repo')}")
     if _ssh(alias, command).returncode != 0:

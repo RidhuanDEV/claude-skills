@@ -21,6 +21,8 @@ Usage:
   python shadow-quality/scripts/skill_vendor_sync.py audit <source_dir>
   python shadow-quality/scripts/skill_vendor_sync.py vendor <source_dir> --target-skill shadow-design --pack-name ai-product-designer-skill-pack
   python shadow-quality/scripts/skill_vendor_sync.py vendor-git <repo_dir> --target-skill shadow-design --pack-name ux-flow-skills --repo-url https://github.com/jpoindexter/ux-flow-skills.git
+  python shadow-quality/scripts/skill_vendor_sync.py vendor-git <repo_dir> ... --subdir skills/x --approve-script skills/x/check.cjs=<sha256>
+      (T2: a script is vendored only when its reviewed digest is named; T2 packs are never auto-updated)
   python shadow-quality/scripts/skill_vendor_sync.py verify <target_skill_dir>
   python shadow-quality/scripts/skill_vendor_sync.py check-update <source_dir> --target-skill shadow-design --pack-name ai-product-designer-skill-pack
   python shadow-quality/scripts/skill_vendor_sync.py check-remote-updates <target_skill_dir>
@@ -88,6 +90,19 @@ HASH_POLICY = "sha256-text-lf-v1"
 ALLOWED_T1_EXTENSIONS = {".md", ".txt", ".json", ".yaml", ".yml"}
 SKIP_REPO_DIRS = {".git", ".github", ".gemini", "docs", ".docs", "release-notes", "tests", "scripts", "hooks"}
 SKIP_REPO_FILES = {"CHANGELOG.md", "CONTRIBUTING.md", "CLAUDE.md", "AGENTS.md", "COMMAND_TEMPLATE.md"}
+# Tier T2: reviewed scripts. Shell and PowerShell are never vendored.
+SCRIPT_T2_EXTENSIONS = {".cjs", ".mjs", ".js", ".py"}
+MAX_SCRIPT_BYTES = 512 * 1024
+TIER_SCRIPTS = "T2_REVIEWED_SCRIPTS"
+# What a reviewer must look at. A signal is not a verdict, and no signal is not proof of safety.
+SCRIPT_SIGNALS: List[Tuple[str, re.Pattern[str]]] = [
+    ("PROCESS", re.compile(r"child_process|\bexecSync\b|\bspawn(?:Sync)?\(|\bsubprocess\b|os\.system")),
+    ("NETWORK", re.compile(r"""require\(\s*['"](?:node:)?(?:https?|net|dns|tls)['"]\)|\bfetch\(|\burllib\b|\brequests\.|\bsocket\b|from ['"](?:node:)?(?:https?|net)['"]""")),
+    ("DELETE", re.compile(r"\b(?:rmSync|rmdirSync|unlinkSync|rmtree|os\.remove)\b|\bfs\.(?:rm|unlink)\b")),
+    ("WRITE", re.compile(r"\b(?:writeFileSync|writeFile|appendFileSync|createWriteStream|write_text|write_bytes)\b")),
+    ("ENVIRONMENT", re.compile(r"process\.env|os\.environ")),
+    ("DYNAMIC_CODE", re.compile(r"\beval\(|new Function\(|\bexec\(compile")),
+]
 RAW_SCRIPT_TAG_RE = re.compile(r"<\s*(/?)\s*script\b", re.IGNORECASE)
 
 
@@ -124,12 +139,13 @@ class VendoredPackRecord:
     non_t1_excluded_count: int
     vendored_files_count: int
     synced_at: str
+    subdir: str = ""
 
 
 def canonical_bytes(path: Path) -> bytes:
     """Normalize CRLF to LF for declared text; binary and undeclared types stay byte-exact."""
     data = path.read_bytes()
-    if path.suffix.lower() in ALLOWED_T1_EXTENSIONS and b"\0" not in data:
+    if path.suffix.lower() in ALLOWED_T1_EXTENSIONS | SCRIPT_T2_EXTENSIONS and b"\0" not in data:
         data = data.replace(b"\r\n", b"\n")
     return data
 
@@ -146,6 +162,8 @@ def sanitize_markdown_script_mentions(text: str) -> str:
 def scan_skill_file(file_path: Path, base_dir: Path, pack_name: str = "default") -> VendoredFileEntry:
     """Run both the 7-point binary/extension safety gate and skill-specific prompt/shell checks."""
     rel = file_path.relative_to(base_dir).as_posix()
+    if file_path.suffix.lower() in SCRIPT_T2_EXTENSIONS and file_path.is_file():
+        return _scan_script(file_path, rel, pack_name)
     res = reference_verifier.verify_file_safety(file_path)
     reasons = list(res.get("reasons", []))
     status = str(res.get("status", "UNSAFE"))
@@ -171,6 +189,24 @@ def scan_skill_file(file_path: Path, base_dir: Path, pack_name: str = "default")
         status=status,
         reasons=reasons,
     )
+
+
+def _scan_script(file_path: Path, rel: str, pack_name: str) -> VendoredFileEntry:
+    """A script is never SAFE by itself: it is REVIEW_REQUIRED_T2 with signals, or UNSAFE."""
+    data = canonical_bytes(file_path)
+    reasons: List[str] = []
+    status = "REVIEW_REQUIRED_T2"
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text, status, reasons = "", "UNSAFE", ["SCRIPT_NOT_UTF8"]
+    if "\0" in text or len(data) > MAX_SCRIPT_BYTES:
+        status, reasons = "UNSAFE", [*reasons, "SCRIPT_BINARY_OR_TOO_LARGE"]
+    for label, pattern in SKILL_DANGEROUS_PATTERNS:
+        if pattern.search(text):
+            status, reasons = "UNSAFE", [*reasons, f"SKILL_HAZARD:{label}"]
+    reasons += [f"SIGNAL:{label}" for label, pattern in SCRIPT_SIGNALS if pattern.search(text)]
+    return VendoredFileEntry(pack_name, rel, "", hashlib.sha256(data).hexdigest(), len(data), status, reasons)
 
 
 def extract_curated_citations(source_dir: Path) -> List[UpstreamCitation]:
@@ -236,7 +272,7 @@ def _load_or_init_manifest(target_skill_dir: Path) -> Dict[str, object]:
     return {
         "schema_version": "1.1.0",
         "hash_policy": HASH_POLICY,
-        "pack_name": "shadow-design-upstream-bundle",
+        "pack_name": f"{target_skill_dir.name}-upstream-bundle",
         "target_skill": target_skill_dir.name,
         "trust_tier": "T1_AUDITED_MARKDOWN",
         "license_note": (
@@ -338,6 +374,9 @@ def vendor_git_repo_t1(
     pack_name: str,
     repo_url: str,
     git_commit: Optional[str] = None,
+    subdir: str = "",
+    approved_scripts: Optional[Dict[str, str]] = None,
+    approved_flagged: Optional[Dict[str, str]] = None,
 ) -> Dict[str, object]:
     """
     Filter an external Git skill repository strictly to Tier T1 (LICENSE.txt + core .md files),
@@ -359,6 +398,29 @@ def vendor_git_repo_t1(
         )
         git_commit = git_sha_proc.stdout.strip() if git_sha_proc.returncode == 0 else "unknown"
     license_summary = detect_license_summary(repo_dir)
+    approved = dict(approved_scripts or {})
+    flagged = dict(approved_flagged or {})
+    root = (repo_dir / subdir).resolve() if subdir else repo_dir.resolve()
+    if not root.is_dir() or not root.is_relative_to(repo_dir.resolve()):
+        raise ValueError(f"--subdir must be a folder inside the repository: {subdir}")
+    # Check every approval before touching the existing pack: a wrong digest must change nothing.
+    for rel, digest in approved.items():
+        script = (repo_dir / rel).resolve()
+        if not script.is_file() or not script.is_relative_to(root):
+            raise ValueError(f"Approved script is missing or outside the selected folder: {rel}")
+        entry = scan_skill_file(script, repo_dir.resolve(), pack_name)
+        if entry.status != "REVIEW_REQUIRED_T2":
+            raise ValueError(f"Approved script is not vendorable: {rel} {entry.reasons}")
+        if entry.sha256 != digest.lower():
+            raise ValueError(f"Digest changed since review: {rel} (now {entry.sha256})")
+
+    # Security references quote attack strings. Such a text file passes only with its reviewed digest.
+    for rel, digest in flagged.items():
+        text_file = (repo_dir / rel).resolve()
+        if not text_file.is_file() or not text_file.is_relative_to(root) or text_file.suffix.lower() not in ALLOWED_T1_EXTENSIONS:
+            raise ValueError(f"Approved flagged file is missing, outside the selected folder or not text: {rel}")
+        if sha256_file(text_file) != digest.lower():
+            raise ValueError(f"Digest changed since review: {rel} (now {sha256_file(text_file)})")
 
     pack_dest = target_skill_dir / "references" / "external-upstreams" / pack_name
     if pack_dest.exists():
@@ -370,10 +432,30 @@ def vendor_git_repo_t1(
     excluded_non_t1 = 0
     vendored_entries: List[Dict[str, object]] = []
 
-    for src_path in sorted(repo_dir.rglob("*")):
+    licenses = [repo_dir.resolve() / name for name in ("LICENSE", "LICENSE.md", "LICENSE.txt")] if subdir else []
+    for src_path in [*(path for path in licenses if path.is_file()), *sorted(root.rglob("*"))]:
         if not src_path.is_file():
             continue
-        rel_parts = src_path.relative_to(repo_dir).parts
+        repo_rel = src_path.relative_to(repo_dir.resolve()).as_posix()
+        rel_parts = src_path.relative_to(root).parts if src_path.is_relative_to(root) else (src_path.name,)
+        if repo_rel in flagged:
+            dest_file = pack_dest / src_path.relative_to(root)
+            dest_file.parent.mkdir(parents=True, exist_ok=True)
+            dest_file.write_bytes(canonical_bytes(src_path))
+            entry = scan_skill_file(dest_file, target_skill_dir, pack_name=pack_name)
+            entry.relative_path = repo_rel
+            entry.vendored_path = dest_file.relative_to(target_skill_dir).as_posix()
+            vendored_entries.append({**asdict(entry), "tier": "FLAGGED_REVIEWED"})
+            continue
+        if repo_rel in approved:
+            dest_file = pack_dest / src_path.relative_to(root)
+            dest_file.parent.mkdir(parents=True, exist_ok=True)
+            dest_file.write_bytes(canonical_bytes(src_path))
+            entry = scan_skill_file(dest_file, target_skill_dir, pack_name=pack_name)
+            entry.relative_path = repo_rel
+            entry.vendored_path = dest_file.relative_to(target_skill_dir).as_posix()
+            vendored_entries.append({**asdict(entry), "tier": "T2"})
+            continue
         if any(part in SKIP_REPO_DIRS for part in rel_parts):
             excluded_non_t1 += 1
             continue
@@ -381,11 +463,11 @@ def vendor_git_repo_t1(
             excluded_non_t1 += 1
             continue
 
-        rel_posix = src_path.relative_to(repo_dir).as_posix()
+        rel_posix = repo_rel
         if src_path.name in {"LICENSE", "LICENSE.md", "LICENSE.txt"}:
             dest_rel = "LICENSE.txt"
-        elif src_path.suffix.lower() == ".md":
-            dest_rel = rel_posix
+        elif src_path.suffix.lower() == ".md" or (subdir and src_path.suffix.lower() in ALLOWED_T1_EXTENSIONS):
+            dest_rel = src_path.relative_to(root).as_posix()
         else:
             excluded_non_t1 += 1
             continue
@@ -394,7 +476,7 @@ def vendor_git_repo_t1(
         dest_file.parent.mkdir(parents=True, exist_ok=True)
 
         raw_text = src_path.read_text(encoding="utf-8", errors="replace")
-        clean_text = sanitize_markdown_script_mentions(raw_text)
+        clean_text = sanitize_markdown_script_mentions(raw_text) if src_path.suffix.lower() == ".md" else raw_text
         dest_file.write_text(clean_text, encoding="utf-8", newline="\n")
 
         scan_entry = scan_skill_file(dest_file, target_skill_dir, pack_name=pack_name)
@@ -419,6 +501,7 @@ def vendor_git_repo_t1(
 
     now_iso = datetime.now(timezone.utc).isoformat()
     packs_map = dict(data.get("vendored_packs", {}))  # type: ignore[arg-type]
+    tier = TIER_SCRIPTS if approved else "T1_AUDITED_MARKDOWN"
     packs_map[pack_name] = asdict(
         VendoredPackRecord(
             pack_name=pack_name,
@@ -426,7 +509,8 @@ def vendor_git_repo_t1(
             upstream_url=repo_url,
             git_commit=git_commit,
             license_summary=license_summary,
-            trust_tier="T1_AUDITED_MARKDOWN",
+            trust_tier=tier,
+            subdir=subdir,
             non_t1_excluded_count=excluded_non_t1,
             vendored_files_count=len(vendored_entries),
             synced_at=now_iso,
@@ -484,8 +568,18 @@ def verify_vendored_skill(target_skill_dir: Path) -> Tuple[bool, List[str]]:
                 f"HASH_DRIFT:{f_entry['vendored_path']} (expected {f_entry['sha256'][:12]}, got {actual_sha[:12]})"
             )
         scan_res = scan_skill_file(v_path, target_skill_dir, str(f_entry.get("pack_name", "default")))
-        if scan_res.status != "SAFE":
+        expected_status = "REVIEW_REQUIRED_T2" if f_entry.get("tier") == "T2" else "SAFE"
+        if f_entry.get("tier") == "FLAGGED_REVIEWED":
+            expected_status = str(f_entry.get("status"))  # the digest check above still pins the exact reviewed bytes
+        if scan_res.status != expected_status:
             issues.append(f"UNSAFE_FILE:{f_entry['vendored_path']}:{scan_res.reasons}")
+
+    # A script that appears in a vendored folder without a lock entry was not reviewed.
+    locked = {str(item["vendored_path"]) for item in data.get("files", [])}
+    for script in sorted((target_skill_dir / "references" / "external-upstreams").rglob("*")):
+        relative = script.relative_to(target_skill_dir).as_posix()
+        if script.is_file() and script.suffix.lower() in SCRIPT_T2_EXTENSIONS | {".sh", ".ps1"} and relative not in locked:
+            issues.append(f"UNLOCKED_SCRIPT:{relative}")
 
     return len(issues) == 0, issues
 
@@ -593,6 +687,12 @@ def update_remote_git_packs(target_skill_dir: Path) -> List[Dict[str, object]]:
 
         pack_name = str(st["pack_name"])
         url = str(st["upstream_url"])
+        manifest = json.loads((target_skill_dir / "UPSTREAM_PROVENANCE.json").read_text(encoding="utf-8"))
+        record = manifest.get("vendored_packs", {}).get(pack_name, {})
+        if record.get("trust_tier") == TIER_SCRIPTS or record.get("subdir"):
+            # Scripts and folder-scoped packs need a person to read the diff; nothing is applied here.
+            updated_results.append({**st, "action": "REVIEW_REQUIRED"})
+            continue
         # The untrusted clone happens on the remote quarantine host; only its .md/LICENSE text comes back, as data.
         clone_proc = _quarantine_helper("clone", url)
         if clone_proc.returncode != 0:
@@ -741,6 +841,12 @@ def main() -> int:
     p_vgit.add_argument("--repo-url", type=str, required=True)
     p_vgit.add_argument("--commit", type=str, default=None, help="commit id when repo_dir has no .git (text pulled from the quarantine host)")
 
+    p_vgit.add_argument("--subdir", default="", help="vendor only this folder of the repository (plus the root licence)")
+    p_vgit.add_argument("--approve-script", action="append", default=[], metavar="PATH=SHA256",
+                        help="T2: vendor this reviewed script; repeatable")
+    p_vgit.add_argument("--approve-flagged", action="append", default=[], metavar="PATH=SHA256",
+                        help="vendor this reviewed text file even though the scanner flags it; repeatable")
+
     p_verify = sub.add_parser("verify", help="Verify SHA-256 integrity and safety of all vendored files")
     p_verify.add_argument("target_skill_dir", type=Path)
 
@@ -775,7 +881,10 @@ def main() -> int:
         return 0
 
     if args.cmd == "vendor-git":
-        data = vendor_git_repo_t1(args.repo_dir, args.target_skill, args.pack_name, args.repo_url, git_commit=args.commit)
+        approved = dict(item.split("=", 1) for item in args.approve_script)
+        data = vendor_git_repo_t1(args.repo_dir, args.target_skill, args.pack_name, args.repo_url, git_commit=args.commit,
+                                  subdir=args.subdir, approved_scripts=approved,
+                                  approved_flagged=dict(item.split("=", 1) for item in args.approve_flagged))
         pack_info = data["vendored_packs"][args.pack_name]  # type: ignore[index]
         print(
             f"Vendored Git T1 pack '{args.pack_name}' (commit {pack_info['git_commit'][:10]}, "

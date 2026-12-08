@@ -46,5 +46,8 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | PostgreSQL / Supabase RLS (`(SELECT auth.uid())` InitPlan, `SET LOCAL`) & hardened `SECURITY DEFINER` | ADVANCED | [references/04-postgres-rls-and-security-definer.md](references/04-postgres-rls-and-security-definer.md) |
 | Multi-engine choice, `PgBouncer` transaction pooling, autovacuum tuning, range partitioning & replica lag | ADVANCED | [references/05-connection-pooling-partitioning-and-replicas.md](references/05-connection-pooling-partitioning-and-replicas.md) |
 | `shadow_db` MCP read-only inspection, schema diff, PITR restore drills & verified Star Schema / Pentaho DW ETL | OPERATIONAL | [references/06-backup-pitr-schema-diff-and-dw-etl.md](references/06-backup-pitr-schema-diff-and-dw-etl.md) |
+| Postgres query, index, connection and schema rules from Supabase (borrowed, MIT); useful on any Postgres | BORROWED | [references/external-upstreams/supabase-postgres-best-practices/SKILL.md](references/external-upstreams/supabase-postgres-best-practices/SKILL.md) |
+
+**Borrowed pack: our rules win.** It grants no database access: read-only inspection stays the default, schema or data changes need approval, and Supabase-only advice applies only to Supabase. Verify a rule against the installed Postgres version and an `EXPLAIN` before applying it.
 
 Do not load unrelated references unnecessarily.

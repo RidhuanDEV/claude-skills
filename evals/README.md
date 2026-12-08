@@ -83,6 +83,14 @@ The fixture pins two index revisions, a shared corpus, per-query reviewer judgme
 
 Whether an agent then opens the guides and writes no raw control is behavior, graded with `shadow-frontend/evaluations.md`. It needs a live model run and is `NOT_RUN`.
 
+## Manual cross-agent eval
+
+[MANUAL-AGENT-EVAL.md](MANUAL-AGENT-EVAL.md) holds real-world prompts, expected behavior and a score sheet for testing agents by hand.
+
+## Borrowed upstream packs
+
+Packs under `*/references/external-upstreams/` are pinned in each skill's `UPSTREAM_PROVENANCE.json` (commit, license, SHA-256). Verify with `python shadow-quality/scripts/skill_vendor_sync.py verify <skill>`. Check for newer commits with `check-remote-updates <skill>`; review on the quarantine host before taking one.
+
 ## Wave 2 skill trigger evaluation
 
 Run the paired offline comparison from the repository root.

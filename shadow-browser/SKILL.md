@@ -20,7 +20,10 @@ Load ONLY the 1–2 modular playbooks needed for the active browser QA subtask:
 | [02-responsive-viewports-and-mobile-overflow-qa.md](references/02-responsive-viewports-and-mobile-overflow-qa.md) | `375px`/`768px`/`1440px` viewport matrix, `scrollWidth <= innerWidth` offender finder, `44x44px` touch targets, `100dvh` | Checking mobile/tablet layout overflow, clipped modals/tables, or touch-target compliance |
 | [03-network-fault-injection-and-console-oracles.md](references/03-network-fault-injection-and-console-oracles.md) | `page.route()` fault injection (`401`/`429`/`500`/`202`/offline/double-submit), zero-`pageerror`/hydration console oracle | Verifying frontend error handling, session expiry, async queued states, and blank-screen defense |
 | [04-visual-regression-cross-browser-and-teardown.md](references/04-visual-regression-cross-browser-and-teardown.md) | `document.fonts.ready`, clock/animation freezing, light/dark + WebKit/Firefox parity, CDP CLS, `browser_close` & PID cleanup | Stabilizing visual diffs, catching Safari/Firefox bugs, enforcing zero leaked Chromium/dev processes |
+| [Playwright CLI](references/external-upstreams/microsoft-playwright-cli/SKILL.md) (borrowed, Microsoft, Apache-2.0) | Driving a browser from the terminal: snapshots, mocking, storage state, tracing | The `playwright-cli` command is available and interactive checks are needed |
 | [evaluations.md](evaluations.md) | Graded specialist evaluation scenarios (`BRW-EVAL-01..07`) | Auditing UI/console oracles, mobile overflow checks, fault injection, teardown, and `L1`/`L2` scope |
+
+**Borrowed pack: our rules win.** Use the repository's own Playwright first. Installing `playwright-cli` globally needs the user's permission (verify the publisher is Microsoft and pin the version). Point it only at local or authorized targets, never print or commit saved login state, and close the browser when done.
 
 ---
 

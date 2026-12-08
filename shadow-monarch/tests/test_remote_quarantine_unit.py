@@ -127,7 +127,8 @@ class RunFetchCleanupTests(unittest.TestCase):
         self.assertEqual(status, 7, "the remote exit status is passed through")
         remote = fake.calls[0][-1]
         self.assertTrue(remote.startswith(
-            f"cd -- /var/tmp/shadow-quarantine/{RUN} && SHADOW_REMOTE_QUARANTINE=1 timeout 60 bash -c "))
+            f"cd -- /var/tmp/shadow-quarantine/{RUN} && cores=$(( $(nproc) * 80 / 100 )) && cores=$(( cores > 0 ? cores : 1 )) && "
+            "SHADOW_REMOTE_QUARANTINE=1 nice -n 10 taskset -c 0-$((cores - 1)) timeout 60 bash -c "), remote)
         self.assertIn("BatchMode=yes", fake.calls[0])
         for bad_timeout in (0, 3601):
             with self.assertRaises(rq.Refused):
