@@ -576,6 +576,20 @@ ROUTING_RULES: list[dict[str, Any]] = [
         ),
     },
     {
+        "skill": "shadow-pentest",
+        "layer": "task",
+        "references": ["SECURITY.md", "SECOPS-PENTEST.md"],
+        "include": re.compile(
+            r"\b(?:pen[- ]?test(?:ing)?|penetration\s+test(?:ing)?|uji\s+(?:penetrasi|tembus)|"
+            r"(?:buktikan|prove|proof[- ]of[- ]concept\s+for)\b[^\n.]{0,30}\b(?:exploit|eksploit\w*|vulnerabilit\w+|celah))\b",
+            re.IGNORECASE,
+        ),
+        "exclude": re.compile(
+            r"\b(?:laporan|report(?:ing)?|proposal|RFP|tender|k6|load\s+test)\b|^\s*(?:what\s+is|apa\s+itu|jelaskan\s+singkat)\b",
+            re.IGNORECASE,
+        ),
+    },
+    {
         "skill": "shadow-sec",
         "layer": "risk",
         "references": ["SECURITY.md", "SECOPS-PENTEST.md"],
@@ -657,6 +671,28 @@ ROUTING_RULES: list[dict[str, Any]] = [
             r"visual\s+(?:hierarchy|refinement)|hierarki\s+visual|competing\s+emphasis|anti[- ]slop\s+review|"
             r"Human[- ]AI\s+(?:UX|HITL)|komponen\s+UI|antarmuka|interview-script|task[- ]usability|UI[\s-]+UX|"
             r"(?:benerin|perbaiki|rapikan|fix|improve|redesign)\b[^\n.]{0,30}?\bUX(?!\s+writing))\b",
+            re.IGNORECASE,
+        ),
+    },
+    {
+        "skill": "shadow-marketing",
+        "layer": "task",
+        "references": ["PRODUCT-ANALYSIS.md"],
+        "include": re.compile(
+            r"\b(?:marketing(?!\s+(?:email\s+deliverability|header))|pemasaran|copywriting\b[^\n.]{0,40}\b(?:landing|jualan|penjualan|sales|iklan|promo\w*)|"
+            r"(?:sales|iklan|promosi|penjualan)\s+(?:copy|page|letter)|(?:copy|teks)\s+(?:penjualan|iklan|jualan|promosi)|"
+            r"caption\b[^\n.]{0,30}\b(?:instagram|tiktok|promo\w*|sosial|jualan)|(?:instagram|tiktok)\s+caption|"
+            r"(?:email|surel)\s+(?:campaign|kampanye|marketing|nurtur\w*)|kampanye\s+(?:promo\w*|iklan|pemasaran|peluncuran)|"
+            r"content\s+(?:calendar|strategy|plan)|kalender\s+konten|sosial\s+media|social\s+media|"
+            r"conversion\s+rate|tingkat\s+konversi|(?:product|produk)\s+launch\s*(?:campaign|plan)?|launch\s+campaign|go[- ]to[- ]market|"
+            r"peluncuran\s+produk|positioning\s+produk|sales\s+copy)\b",
+            re.IGNORECASE,
+        ),
+        "exclude": re.compile(
+            r"\b(?:SPF|DKIM|DMARC|spam|bounce|deliverability|SEO|sitemap|canonical|hreflang|endpoint|API|webhook|"
+            r"RFP|tender|KAK|launch\s+(?:configuration|\.json|template|screen|daemon)|pesan\s+error|error\s+message|label\s+tombol|button\s+label|"
+            r"consent|persetujuan|DPIA|ROPA|DSAR|UU\s*PDP|GDPR|personal\s+data|data\s+pribadi|privacy|privasi|lawful\s+basis)\b|"
+            r"^\s*(?:what\s+is|apa\s+itu)\b",
             re.IGNORECASE,
         ),
     },
@@ -1376,7 +1412,7 @@ def _compute_disclosure_metrics(
     }
 
 
-EXECUTION_SENSITIVE = frozenset({"shadow-browser", "shadow-perf"})
+EXECUTION_SENSITIVE = frozenset({"shadow-browser", "shadow-pentest", "shadow-perf"})
 
 REQUEST_PREFIX = r"^(?:(?:now|next|please|tolong|sekarang|lalu)\s+)*"
 BROWSER_REQUEST = re.compile(

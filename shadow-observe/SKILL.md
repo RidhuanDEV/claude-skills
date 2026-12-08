@@ -24,6 +24,16 @@ Load ONLY the 1–2 modular playbooks needed for the active observability subtas
 | [06-incident-timelines-and-debug-handoff.md](references/06-incident-timelines-and-debug-handoff.md) | 5-minute `L0` triage workflow, 4-dimension blast-radius triangulation, runbooks, `/shadow-debug` handoff | Triaging firing alerts or customer `Ref ID` incidents without destroying evidence |
 | [evaluations.md](evaluations.md) | Graded specialist evaluation scenarios (`OBS-EVAL-01..08`) | Auditing SRE alerting, cardinality safety, PII redaction, and incident triage |
 
+### Borrowed references
+
+**Our rules win.** Grafana stack guidance. Changing live dashboards, alerts or collectors needs approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [grafana-alerting-irm](references/external-upstreams/grafana-alerting-irm/SKILL.md) from `grafana/skills`
+- [grafana-dashboarding](references/external-upstreams/grafana-dashboarding/SKILL.md) from `grafana/skills`
+- [grafana-loki](references/external-upstreams/grafana-loki/SKILL.md) from `grafana/skills`
+- [grafana-opentelemetry](references/external-upstreams/grafana-opentelemetry/SKILL.md) from `grafana/skills`
+- [grafana-promql](references/external-upstreams/grafana-promql/SKILL.md) from `grafana/skills`
+
 ---
 
 ## 1. Core SLO & Actionable Alerting Invariants

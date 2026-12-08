@@ -11,6 +11,19 @@ Grounded in authoritative standards and platform rules indexed in the `## Refere
 1. **OWASP MASVS v2.1.0 (Mobile Application Security Verification Standard)** — `https://mas.owasp.org/MASVS/` (`MASVS-STORAGE`, `MASVS-CRYPTO`, `MASVS-AUTH`, `MASVS-NETWORK`, `MASVS-PLATFORM`, `MASVS-CODE`, `MASVS-RESILIENCE`, `MASVS-PRIVACY`).
 2. **Apple App Store & `PrivacyInfo.xcprivacy` Requirements** + **Google Play Policy, `targetSdkVersion` & Play Integrity API**.
 
+### Borrowed references
+
+**Our rules win.** Expo and React Native packs apply only to those stacks. Cloud builds and store submissions need approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [callstack-react-native-best-practices](references/external-upstreams/callstack-react-native-best-practices/SKILL.md) from `callstackincubator/agent-skills`
+- [callstack-react-navigation](references/external-upstreams/callstack-react-navigation/SKILL.md) from `callstackincubator/agent-skills`
+- [callstack-upgrading-react-native](references/external-upstreams/callstack-upgrading-react-native/SKILL.md) from `callstackincubator/agent-skills`
+- [expo-data-fetching](references/external-upstreams/expo-data-fetching/SKILL.md) from `expo/skills`
+- [expo-native-ui](references/external-upstreams/expo-native-ui/SKILL.md) from `expo/skills`
+- [expo-project-structure](references/external-upstreams/expo-project-structure/SKILL.md) from `expo/skills`
+- [expo-router](references/external-upstreams/expo-router/SKILL.md) from `expo/skills`
+- [expo-upgrade](references/external-upstreams/expo-upgrade/SKILL.md) from `expo/skills`
+
 ---
 
 ## 1. The 5-Gate Mobile Production & Store Readiness Workflow

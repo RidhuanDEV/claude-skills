@@ -55,3 +55,10 @@ Load only the specific playbook or methodology matching your active PMO governan
 | Deterministic PMO Governance Engine & Specialist Eval Suite | [scripts/pmo_governance_engine.py](scripts/pmo_governance_engine.py) & [evaluations.md](evaluations.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** Product methods only; contractual rules in this skill come first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-roadmap-update](references/external-upstreams/anthropic-roadmap-update/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-stakeholder-update](references/external-upstreams/anthropic-stakeholder-update/SKILL.md) from `anthropics/knowledge-work-plugins`

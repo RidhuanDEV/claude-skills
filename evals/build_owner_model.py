@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shadow-monarch" / "scripts"))
 from owner_model import MODEL_PATH, features  # noqa: E402
 
-TRAINING = (*(f"wave2-trigger-blind-{letter}.json" for letter in "cdefghijkl"), "owner-train-2026-12-05.json", "owner-train-2026-12-08.json")
+TRAINING = (*(f"wave2-trigger-blind-{letter}.json" for letter in "cdefghijkl"), "owner-train-2026-12-05.json", "owner-train-2026-12-08.json", "owner-train-2026-12-08-marketing.json", "owner-train-2026-12-08-pentest.json")
 MINIMUM_COUNT = 2
 
 

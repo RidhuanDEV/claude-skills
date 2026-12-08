@@ -44,6 +44,8 @@ shadow-architect/    /shadow-architect (System design, C4 diagrams, ADRs & capac
 shadow-plan/         /shadow-plan (Epic -> Story -> Task breakdown, dependency graph & DoR/DoD)
 shadow-bootstrap/    /shadow-bootstrap (Zero-to-runnable project foundation & strict toolchain setup)
 shadow-design/       /shadow-design (Design system tokens, user flows, wireframes & 5-state contracts)
+shadow-pentest/      /shadow-pentest (Authorized, scoped penetration testing with a target gate)
+shadow-marketing/    /shadow-marketing (Sales copy, campaigns, conversion & launch plans)
 shadow-frontend/     /shadow-frontend (UI implementation, component primitives & no-raw-native-control checker)
 shadow-auth/         /shadow-auth (AuthN/AuthZ, RBAC/ABAC, OAuth2/OIDC, SSO, audit trail & tenant isolation)
 shadow-data/         /shadow-data (Zero-downtime Expand-Contract migrations, seeds, backfills & ACID integrity)
@@ -118,7 +120,7 @@ cd claude-skills
 ```
 
 The script:
-1. syncs every skill folder (all `*/SKILL.md`, currently 60) into each agent's user skill directory:
+1. syncs every skill folder (all `*/SKILL.md`, currently 62) into each agent's user skill directory:
    `~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`, `~/.gemini/skills` and `~/.gemini/config/skills`;
 2. adds `shadow-monarch/GLOBAL.md` between marker comments to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and
    `~/.gemini/GEMINI.md`, backing up each existing file first. Running it again updates the block instead of duplicating it.
@@ -187,7 +189,7 @@ These are opt-in and live in your own settings, never in this repo:
   Copy the `hooks` block from [docs/claude-code-hooks.example.json](docs/claude-code-hooks.example.json) into
   `~/.claude/settings.json`. It points at `$HOME/.claude/skills/...`; change the path if you run it from a checkout.
   Then open `/hooks` once or restart Claude Code.
-- **Skill listing budget.** With 60 skills, Claude Code's default listing budget shows most descriptions as name-only.
+- **Skill listing budget.** With 62 skills, Claude Code's default listing budget shows most descriptions as name-only.
   Setting `"skillListingBudgetFraction": 0.02` in `~/.claude/settings.json` lists them all
   (see [docs/claude-code-wave2.settings.json](docs/claude-code-wave2.settings.json)).
 - **Your SSO SDK.** The auth and dependency rules use `your-org-sso` (`file:../sdk/sso-client`) as the example of an

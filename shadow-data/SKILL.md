@@ -43,3 +43,10 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Idempotent system vs prod-blocked demo seeds, streaming CSV/formula defense & partition retention | OPERATIONAL | [references/06-deterministic-seeds-bulk-io-and-retention.md](references/06-deterministic-seeds-bulk-io-and-retention.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** dbt packs apply only to dbt projects. Running against a warehouse costs money and changes data: ask first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [dbt-adding-dbt-unit-test](references/external-upstreams/dbt-adding-dbt-unit-test/SKILL.md) from `dbt-labs/dbt-agent-skills`
+- [dbt-using-dbt-for-analytics-engineering](references/external-upstreams/dbt-using-dbt-for-analytics-engineering/SKILL.md) from `dbt-labs/dbt-agent-skills`

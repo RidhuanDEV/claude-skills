@@ -42,3 +42,10 @@ Load **only** the 1–2 modules matching the active subtask (never load all 6 at
 | Fail-closed PII log/APM redaction (`NIK`/`NPWP`/`rekam_medis`) & `Pasal 46` `3x24h` breach response runbook | OPERATIONAL | [references/06-breach-3x24h-response-and-pii-log-redaction.md](references/06-breach-3x24h-response-and-pii-log-redaction.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** General legal methods, not legal advice. UU PDP duties in this skill come first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-compliance-check](references/external-upstreams/anthropic-compliance-check/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-legal-risk-assessment](references/external-upstreams/anthropic-legal-risk-assessment/SKILL.md) from `anthropics/knowledge-work-plugins`

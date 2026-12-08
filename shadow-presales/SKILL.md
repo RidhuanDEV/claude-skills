@@ -56,3 +56,9 @@ Load only the specific playbook or methodology matching your active pre-sales su
 | Deterministic Pre-Sales Sizing/TCO Engine & Specialist Eval Suite | [scripts/presales_commercial_engine.py](scripts/presales_commercial_engine.py) & [evaluations.md](evaluations.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** US-style contract review. It is not legal advice; Indonesian procurement rules in this skill come first. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-review-contract](references/external-upstreams/anthropic-review-contract/SKILL.md) from `anthropics/knowledge-work-plugins`

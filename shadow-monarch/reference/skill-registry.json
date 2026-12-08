@@ -231,6 +231,12 @@
    "roles": ["primary", "supporting"],
    "contrast_with": ["shadow-release"]
   },
+  "shadow-marketing": {
+   "home_domain": "analytics-growth-content",
+   "secondary_domains": [],
+   "roles": ["primary", "supporting"],
+   "contrast_with": ["antislop-copywriting", "shadow-seo"]
+  },
   "shadow-mobile": {
    "home_domain": "frontend-ui",
    "secondary_domains": ["devops", "security-governance"],
@@ -260,6 +266,12 @@
    "secondary_domains": [],
    "roles": ["primary", "supporting"],
    "contrast_with": ["shadow-release"]
+  },
+  "shadow-pentest": {
+   "home_domain": "security-governance",
+   "secondary_domains": [],
+   "roles": ["primary"],
+   "contrast_with": ["shadow-sec"]
   },
   "shadow-perf": {
    "home_domain": "quality",

@@ -14,7 +14,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME_RE = re.compile(
-    r"(?i)(?:\b[a-z]:(?:\\|\|/)+users(?:\\|\|/)+|(?<![\w.])/users/|(?<![\w.])/home/)"
+    # A drive path with either slash, a macOS home (capital U; `/users/` is a web route) or a Linux home.
+    r"(?i)(?:\b[a-z]:[\\/]+users[\\/]+|(?<![\w.])(?-i:/Users/)|(?<![\w.])/home/)"
     r"(?P<user>[a-z0-9._-]+)"
 )
 ALLOWED_USERS = {
@@ -49,7 +50,7 @@ class NoMachinePathTests(unittest.TestCase):
                   "file:///D:/My%20Work/repo/skill/SKILL.md", "file:///c:/src/app/README.md"]
         precision = ["/home/deploy/app", "/home/runner/work", r"C:\Users\<home>\x", "/Users/you/project",
                      "~/.claude/settings.json", "$HOME/.codex", "https://example.com/users/alice",
-                     "api/users/{id}", "/api/home/feed", "C:/Users/%USERNAME%/AppData",
+                     "api/users/{id}", "/api/home/feed", "// Matches /users/123, /users/abc", "usePathname() // \"/users/42\"", "C:/Users/%USERNAME%/AppData",
                      "[guide](../shadow-design/SKILL.md)", "file://server/share is not a drive path"]
         for sample in recall:
             with self.subTest(recall=sample):

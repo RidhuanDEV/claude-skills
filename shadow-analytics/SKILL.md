@@ -52,3 +52,12 @@ Load **only** the 1–2 modules matching the active subtask (never load all 15 a
 | 4-gate Ship/Iterate/Rollback Decision Records, CI reading, novelty decay, holdouts & flag cleanup | OPERATIONAL | [references/15-decision-science-and-reporting.md](references/15-decision-science-and-reporting.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** Method guidance only. Report numbers you actually computed, state sample size, and never query production data without approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-build-dashboard](references/external-upstreams/anthropic-build-dashboard/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-metrics-review](references/external-upstreams/anthropic-metrics-review/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-statistical-analysis](references/external-upstreams/anthropic-statistical-analysis/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-validate-data](references/external-upstreams/anthropic-validate-data/SKILL.md) from `anthropics/knowledge-work-plugins`

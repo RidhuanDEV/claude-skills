@@ -258,3 +258,9 @@ Run these alongside the core Delivery Gate when the task is copy work. Every lin
 | Hygiene, punctuation and Markdown | [references/HYGIENE-PATTERNS.md](references/HYGIENE-PATTERNS.md) |
 | Copy in Bahasa Indonesia | [references/INDONESIAN-COPY.md](references/INDONESIAN-COPY.md) |
 | Evaluation suite | [evaluations.md](evaluations.md) |
+
+### Borrowed references
+
+**Our rules win.** Borrowed pass for English prose. Indonesian rules in this skill come first, and it never changes facts, quotes or legal wording. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [blader-humanizer](references/external-upstreams/blader-humanizer/SKILL.md) from `blader/humanizer`

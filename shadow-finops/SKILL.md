@@ -11,6 +11,13 @@ Grounded in industry-canonical specifications indexed in the `## Reference Guide
 1. **FinOps Foundation Framework** (`Inform` -> `Optimize` -> `Operate` phases across 4 Domains: *Understand Usage & Cost*, *Quantify Business Value*, *Optimize Usage & Cost*, *Manage the FinOps Practice*) — `https://www.finops.org/framework/`.
 2. **FOCUS (FinOps Open Cost and Usage Specification)** — `https://focus.finops.org/` unified billing schema (`BilledCost`, `EffectiveCost`, `ChargeCategory`, `PricingCategory`, `Tags`).
 
+### Borrowed references
+
+**Our rules win.** US-centric finance and Google Cloud advice; verify local accounting rules and never change cloud resources without approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-variance-analysis](references/external-upstreams/anthropic-variance-analysis/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [google-cloud-waf-cost-optimization](references/external-upstreams/google-cloud-waf-cost-optimization/SKILL.md) from `google/skills`
+
 ---
 
 ## 1. The 4-Pillar FinOps Engineering Workflow

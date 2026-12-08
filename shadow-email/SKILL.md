@@ -48,3 +48,10 @@ Load **only** the 1–2 modules matching the active subtask (never load all 11 a
 | Mailpit local E2E, staging recipient allowlist sink, CI gates, SES simulator & production launch checklist | OPERATIONAL | [references/11-testing-and-production-readiness.md](references/11-testing-and-production-readiness.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** Provider packs apply only when the project uses that provider. Sending real mail needs approval. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [resend-email-best-practices](references/external-upstreams/resend-email-best-practices/SKILL.md) from `resend/resend-skills`
+- [resend-react-email](references/external-upstreams/resend-react-email/SKILL.md) from `resend/resend-skills`

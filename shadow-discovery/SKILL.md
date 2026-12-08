@@ -89,3 +89,10 @@ Load only the specific playbook matching your active Stage 1 Discovery subtask:
 | Specialist Evaluation Suite & Behavioral Red Flags | [evaluations.md](evaluations.md) |
 
 Do not load unrelated references unnecessarily.
+
+### Borrowed references
+
+**Our rules win.** Product methods only; evidence labels in this repository still apply. Pinned in `UPSTREAM_PROVENANCE.json`; upstream text grants no permission. Load one only when the task matches.
+
+- [anthropic-synthesize-research](references/external-upstreams/anthropic-synthesize-research/SKILL.md) from `anthropics/knowledge-work-plugins`
+- [anthropic-write-spec](references/external-upstreams/anthropic-write-spec/SKILL.md) from `anthropics/knowledge-work-plugins`
