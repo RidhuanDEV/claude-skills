@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "shadow-monarch" / "scripts"))
 import skill_router  # noqa: E402
 
 FIXTURE = ROOT / "evals" / "fixtures" / "routing-casual-id-2026-12-08.json"
+HELD_OUT = ROOT / "evals" / "fixtures" / "routing-casual-id-heldout-2026-12-08.json"
 
 
 def selected(prompt: str) -> list[str]:
@@ -25,17 +26,24 @@ def selected(prompt: str) -> list[str]:
     return [decision["primary_skill"], *decision["supporting_skills"], *decision["risk_review_skills"]]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--show-misses", action="store_true")
-    args = parser.parse_args()
-    cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
+def report(name: str, cases: list[dict], show: bool) -> None:
     misses = [(case, selected(case["prompt"])) for case in cases]
     misses = [(case, got) for case, got in misses if not set(case["expect_any"]) & set(got)]
-    print(f"casual-id: {len(cases) - len(misses)}/{len(cases)} reach an acceptable skill")
-    if args.show_misses:
+    print(f"{name}: {len(cases) - len(misses)}/{len(cases)} reach an acceptable skill")
+    if show:
         for case, got in misses:
             print(f"  {case['prompt']!r}: got {got}, wanted one of {case['expect_any']}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--show-misses", action="store_true", help="first set only; the held-out set is never listed")
+    args = parser.parse_args()
+    report("casual-id", json.loads(FIXTURE.read_text(encoding="utf-8")), args.show_misses)
+    held = json.loads(HELD_OUT.read_text(encoding="utf-8"))
+    report("casual-id-heldout", held["owner"], False)
+    noisy = sum(selected(prompt)[0] != "shadow-monarch" for prompt in held["no_specialist"])
+    print(f"casual-id-heldout small talk sent to a specialist: {noisy}/{len(held['no_specialist'])}")
     return 0
 
 

@@ -57,7 +57,7 @@ All packs are text only, pinned by commit and SHA-256, and verified on 2026-12-0
 ## Open enhancements
 
 - [ ] Read the borrowed packs used most and trim the ones that never load
-- [ ] Casual Indonesian routing (7/20 on 2026-12-08; 7 of 18 manual prompts miss in the router)
+- [~] Casual Indonesian routing: held-out set 27/40 (was 24/40); first set 19/20 but optimistic. Next: use real misses from the manual evaluation
 - [ ] Manual cross-agent evaluation results (owner runs it)
 - [ ] Activate the `shadow_guard` hook in agent settings (owner decision)
 - [ ] Install the retention template on the quarantine host (owner runs it)

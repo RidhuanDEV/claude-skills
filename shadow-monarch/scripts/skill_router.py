@@ -24,7 +24,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from shadow_input import run_checked_cli, strict_bool
-from owner_model import MINIMUM_SCORE, UI_BUILD_MINIMUM_SCORE, choose as choose_owner
+from casual_indonesian import normalize as normalize_casual, symptom_owner
+from owner_model import MINIMUM_SCORE,UI_BUILD_MINIMUM_SCORE, choose as choose_owner
 from skill_retrieval import (
     Candidate, body_index, read_description, request_clauses, retrieve, retrieve_body, skill_index,
 )
@@ -1572,7 +1573,7 @@ def route_prompt(
 ) -> dict[str, Any]:
     """Route a natural-language task prompt to required skills, references & §2.2 Decision Record."""
     stripped = prompt.strip()
-    signal_text = NEGATED_OUTAGE_RE.sub(" ", _strip_non_authoritative_signals(stripped))
+    signal_text = normalize_casual(NEGATED_OUTAGE_RE.sub(" ", _strip_non_authoritative_signals(stripped)))
     outage_copy = OUTAGE_COPY_RE.search(signal_text)
     active_outage = not outage_copy and bool(
         OUTAGE_STATUS_RE.search(signal_text) or (
@@ -1805,6 +1806,14 @@ def route_prompt(
                 matched_risk.remove(example_owner)
             owner_candidates = list(dict.fromkeys([example_owner, *owner_candidates]))
             used_retrieval, used_examples = False, True
+    if not (matched_ordered or owner_fixed or artifact_audit_owners or family_handoff or is_code_review):
+        symptom = symptom_owner(stripped, signal_text)
+        if (
+            symptom in known_skills and symptom not in matched_negative_rules and symptom not in blocked_by_scope
+            and symptom not in {entry["skill"] for entry in excluded_records}
+        ):
+            matched_ordered.append(symptom)
+            matched_task.append(symptom)
     selection_status = "not_requested"
     if selected_owner is not None:
         if selected_owner == NO_OWNER and not selected_skills:
@@ -2011,7 +2020,10 @@ def route_prompt(
         prohibited_actions.append("stress_or_load_test_without_l3_approval")
 
     if not (is_trivial or matched_ordered):
-        routing_signal = "Layer 1 fallback without a confident specialist."
+        routing_signal = (
+            "Layer 1 fallback without a confident specialist; if the request is a real task, choose the owner from the "
+            "skill catalog by meaning (casual wording often has no keyword match)."
+        )
     elif used_examples and not model_selected:
         routing_signal = f"Primary owner `{primary_skill}` selected from labelled example evidence"
     elif used_retrieval:
