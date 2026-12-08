@@ -184,7 +184,10 @@ def refuse_reason(root: Path) -> str:
     resolved = root.resolve()
     if not resolved.is_dir():
         return "the project folder does not exist"
-    if resolved == Path(resolved.anchor) or resolved == Path.home().resolve() or resolved.parent == Path.home().resolve().parent:
+    home = Path.home().resolve()
+    # Other profiles sit beside this one only under a users folder; root's home is /root, so /app stays allowed.
+    other_profile = resolved.parent == home.parent and home.parent.name.lower() in {"users", "home"}
+    if resolved == Path(resolved.anchor) or resolved == home or other_profile:
         return "refusing a drive root or a user profile folder; pass the project folder"
     return ""
 

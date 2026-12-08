@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import shadow_init as init  # noqa: E402
@@ -96,6 +97,15 @@ class ShadowInitTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertTrue(init.refuse_reason(target))
         self.assertEqual(init.refuse_reason(self.root), "")
+
+    def test_only_real_profile_folders_count_as_siblings_of_home(self):
+        base = self.root.parent
+        for users_dir, refused in (("home", True), ("Users", True), ("srv", False)):
+            with self.subTest(users_dir=users_dir):
+                (base / users_dir / "me").mkdir(parents=True, exist_ok=True)
+                (base / users_dir / "other").mkdir(exist_ok=True)
+                with patch.object(init.Path, "home", return_value=base / users_dir / "me"):
+                    self.assertEqual(bool(init.refuse_reason(base / users_dir / "other")), refused)
 
     @unittest.skipUnless(hasattr(os, "symlink"), "no symlinks")
     def test_never_writes_through_a_link(self):

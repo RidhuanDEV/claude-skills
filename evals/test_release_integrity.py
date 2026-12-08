@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 import re
@@ -23,6 +24,20 @@ class ReleaseIntegrityTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for count in re.findall(r"`(\d+)` skills|currently (\d+)\)|With (\d+) skills", readme):
             self.assertEqual(int(next(item for item in count if item)), len(SKILLS))
+
+    def test_argparse_help_has_no_unescaped_percent(self):
+        """Python 3.14 refuses such help text when the parser is built; older versions only fail on --help."""
+        for path in ROOT.glob("*/**/*.py"):
+            if "external-upstreams" in path.as_posix() or "node_modules" in path.parts:
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8-sig"))):
+                if not isinstance(node, ast.Call):
+                    continue
+                for keyword in node.keywords:
+                    value = getattr(keyword.value, "value", None)
+                    if keyword.arg == "help" and isinstance(value, str):
+                        with self.subTest(file=path.relative_to(ROOT).as_posix(), line=node.lineno):
+                            self.assertNotRegex(value.replace("%%", ""), r"%(?!\(\w+\)[sd])")
 
     def test_every_borrowed_repository_is_credited_and_ships_a_licence(self):
         notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")

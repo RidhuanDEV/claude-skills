@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         "--strict-skills",
         nargs="*",
         default=[],
-        help="Additional skill names to enforce strict evaluations.md + 100% Reference Guide indexing",
+        help="Additional skill names to enforce strict evaluations.md + 100%% Reference Guide indexing",
     )
     parser.add_argument("--summary-only", action="store_true", help="Omit per-skill full array for compact CLI output")
     args = parser.parse_args(argv)

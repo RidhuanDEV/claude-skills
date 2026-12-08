@@ -201,17 +201,25 @@ foreach ($InstructionFile in $GlobalInstructionFiles) {
         New-Item -ItemType Directory -Force -Path $ParentDir | Out-Null
     }
     if (Test-Path $InstructionFile) {
-        $stamp = Get-Date -Format 'yyyyMMddHHmmss'
-        Copy-Item $InstructionFile "$InstructionFile.bak.$stamp"
         $current = [System.IO.File]::ReadAllText($InstructionFile, $Utf8NoBom)
-        if ($current -match $pattern) {
+        $hasBlock = $current -match $pattern
+        if ($hasBlock) {
             $updated = [regex]::Replace($current, $pattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $block })
-            Write-Host "Updated shadow-monarch block in $InstructionFile (backup saved; text outside the markers is untouched)"
         } else {
             $updated = $current.TrimEnd() + "`n`n" + $block + "`n"
+        }
+        if ($updated -ceq $current) {
+            Write-Host "shadow-monarch block already current in $InstructionFile"
+            continue
+        }
+        $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+        Copy-Item $InstructionFile "$InstructionFile.bak.$stamp"
+        [System.IO.File]::WriteAllText($InstructionFile, $updated, $Utf8NoBom)
+        if ($hasBlock) {
+            Write-Host "Updated shadow-monarch block in $InstructionFile (backup saved; text outside the markers is untouched)"
+        } else {
             Write-Host "Appended shadow-monarch block to $InstructionFile (backup saved)"
         }
-        [System.IO.File]::WriteAllText($InstructionFile, $updated, $Utf8NoBom)
     } else {
         [System.IO.File]::WriteAllText($InstructionFile, $block + "`n", $Utf8NoBom)
         Write-Host "Created $InstructionFile"

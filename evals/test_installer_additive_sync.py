@@ -89,8 +89,11 @@ class AdditiveSyncTests(unittest.TestCase):
             self.assertIn("global rules v1", text)
             self.assertTrue(list(claude_md.parent.glob("CLAUDE.md.bak.*")), "the instruction file is backed up first")
 
-            # A second run changes nothing and creates no backups.
+            # A second run changes nothing and creates no backups, including none beside the instruction files.
+            instruction_backups = sorted(str(path) for path in profile.rglob("*.md.bak.*"))
             again = run()
+            self.assertEqual(sorted(str(path) for path in profile.rglob("*.md.bak.*")), instruction_backups)
+            self.assertNotIn("Updated shadow-monarch block", again.stdout)
             self.assertEqual(again.returncode, 0, again.stderr or again.stdout)
             self.assertIn("0 added, 0 updated", again.stdout)
             self.assertFalse((profile / ".skill-sync-backups").exists())

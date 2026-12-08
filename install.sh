@@ -172,15 +172,23 @@ for INST_FILE in "${INSTRUCTION_FILES[@]}"; do
   fi
   mkdir -p "$(dirname "$INST_FILE")"
   if [ -f "$INST_FILE" ]; then
-    cp "$INST_FILE" "$INST_FILE.bak.$(date +%Y%m%d%H%M%S)"
     if grep -qF "$BEGIN" "$INST_FILE"; then
-      SM_BEGIN="$BEGIN" SM_END="$END" SM_BLOCK="$block" awk '
+      # Built in memory (the trailing x keeps final newlines); line endings alone are not a change.
+      merged="$(SM_BEGIN="$BEGIN" SM_END="$END" SM_BLOCK="$block" awk '
         $0 == ENVIRON["SM_BEGIN"] { print ENVIRON["SM_BLOCK"]; skip = 1; next }
         $0 == ENVIRON["SM_END"]   { skip = 0; next }
         !skip                     { print }
-      ' "$INST_FILE" > "$INST_FILE.tmp" && mv "$INST_FILE.tmp" "$INST_FILE"
-      echo "Updated shadow-monarch block in $INST_FILE (backup saved; text outside the markers is untouched)"
+      ' "$INST_FILE"; printf x)"
+      merged="${merged%x}"
+      if cmp -s <(printf '%s' "$merged" | tr -d '\r') <(tr -d '\r' < "$INST_FILE"); then
+        echo "shadow-monarch block already current in $INST_FILE"
+      else
+        cp "$INST_FILE" "$INST_FILE.bak.$(date +%Y%m%d%H%M%S)"
+        printf '%s' "$merged" > "$INST_FILE.tmp" && mv "$INST_FILE.tmp" "$INST_FILE"
+        echo "Updated shadow-monarch block in $INST_FILE (backup saved; text outside the markers is untouched)"
+      fi
     else
+      cp "$INST_FILE" "$INST_FILE.bak.$(date +%Y%m%d%H%M%S)"
       printf '\n%s\n' "$block" >> "$INST_FILE"
       echo "Appended shadow-monarch block to $INST_FILE (backup saved)"
     fi
