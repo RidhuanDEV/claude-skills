@@ -66,7 +66,8 @@ Review the following violation categories:
 - `INCONSISTENT_NAMING`: Deviating from dominant file/function naming conventions without justification.
 - `UNSOLICITED_STATE_STORE`: Introducing a competing client state library (e.g. Redux when Zustand exists).
 - `UNSOLICITED_ORM_HTTP_CLIENT`: Introducing competing database access or HTTP libraries.
-- `SECURITY_EXCEPTION_SQL_INJECTION`: **Level 1 Safety Override** — Flags legacy raw SQL string interpolation. Security always overrides legacy habits; convert to parameterized queries while preserving naming and structure.
+- `SECURITY_EXCEPTION_SQL_INJECTION`: **Level 1 Safety Override** (CRITICAL, blocking) — DML text built dynamically (f-string, `+`, `%`, `.format`) passed to `execute` **without bound parameters**, so values are interpolated into SQL. Python is checked by AST; JS/TS/PHP by the legacy concatenation pattern. Security always overrides legacy habits; convert to parameterized queries while preserving naming and structure.
+- `SECURITY_REVIEW_DYNAMIC_SQL` (MEDIUM, non-blocking): dynamic DML text whose values still travel as bound parameters (constant fragments, `IN (%s, ...)` placeholders, whitelisted identifiers). Confirm nothing user-controlled is interpolated; DDL identifiers are not flagged.
 
 **Enforce the Minimal Change Policy**:
 - Zero unrelated refactoring or code cleanup in files outside the task scope.

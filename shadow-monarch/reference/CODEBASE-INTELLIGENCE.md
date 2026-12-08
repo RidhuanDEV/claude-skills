@@ -98,7 +98,8 @@ Before marking work complete, verify via `python ".../shadow-quality/scripts/cod
 | `TYPESCRIPT_IN_JS_PROJECT` | Added type annotations in a plain JS repository. | Remove TypeScript syntax; write vanilla JavaScript. |
 | `DIRECT_DB_ACCESS_IN_CONTROLLER`| Bypassed repository/service layer with raw queries in controller. | Delegate persistence to established repository. |
 | `INCONSISTENT_NAMING` | Created `kebab-case` file in `camelCase` module. | Rename file to match existing module convention. |
-| `SECURITY_EXCEPTION_SQL_INJECTION` | Reproduced legacy unsafe string concatenation in SQL. | Convert to parameterized query or ORM binding. |
+| `SECURITY_EXCEPTION_SQL_INJECTION` | Dynamic DML text executed without bound parameters (values interpolated into SQL). | Convert to parameterized query or ORM binding. |
+| `SECURITY_REVIEW_DYNAMIC_SQL` | Dynamic DML text with bound parameters (non-blocking review). | Confirm only constant fragments, placeholders, or whitelisted identifiers are interpolated. |
 
 ---
 

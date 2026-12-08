@@ -8,6 +8,7 @@ and 6-scenario acceptance testing for brownfield vs greenfield repositories.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -17,6 +18,115 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+# Pola lama untuk JS/TS/PHP (dan Python yang gagal di-parse): literal SQL disambung `+ variabel`.
+_SQL_CONCAT_RE = re.compile(r"SELECT\s+.*\s+FROM\s+.*WHERE\s+.*['\"]\s*\+\s*\w+", re.IGNORECASE)
+# Teks DML: diawali kata kerja DML, atau memuat WHERE/VALUES. DDL seperti
+# "ALTER TABLE ... ON DELETE CASCADE" tidak terhitung: identifier DDL memang tidak bisa diparameterkan.
+_SQL_KEYWORD_RE = re.compile(
+    r"^\s*\(?\s*(?:SELECT|INSERT|UPDATE|DELETE|REPLACE|MERGE|WITH)\b|\b(?:WHERE|VALUES)\b",
+    re.IGNORECASE,
+)
+# Template literal JS/TS yang menyisipkan nilai di dalam tanda kutip; tagged template yang aman tidak pernah mengutip.
+_SQL_QUOTED_TEMPLATE_RE = re.compile(r"\b(?:WHERE|VALUES|SET)\b[^`\n]*'%?\$\{", re.IGNORECASE)
+_SLOT = "\x00"
+# Sisipan tepat setelah operator pembanding adalah posisi nilai, bukan identifier atau potongan query.
+_VALUE_AFTER_OPERATOR_RE = re.compile(r"(?:=|<|>|\bLIKE\b)\s*\(?\s*[\"']?%*\x00", re.IGNORECASE)
+_EXECUTE_ATTRS = frozenset({"execute", "executemany"})
+_PARAM_KEYWORDS = frozenset({"params", "parameters", "args", "vars"})
+
+
+def _static_sql_text(node: ast.AST) -> str:
+    """Gabungan potongan literal string di dalam ekspresi SQL."""
+    return " ".join(
+        n.value for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    )
+
+
+def _is_dynamic_sql(node: ast.AST) -> bool:
+    """f-string berisi sisipan, `+`/`%` dengan bagian non-literal, atau `.format(...)`."""
+    if isinstance(node, ast.JoinedStr):
+        return any(isinstance(v, ast.FormattedValue) for v in node.values)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mod)):
+        return not all(isinstance(n, ast.Constant) for n in (node.left, node.right))
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "format":
+        return True
+    return False
+
+
+def _sql_template(node: ast.AST) -> str:
+    """Teks SQL dengan tiap bagian dinamis diganti satu penanda, untuk melihat di mana ia disisipkan."""
+    if isinstance(node, ast.Constant):
+        return node.value if isinstance(node.value, str) else _SLOT
+    if isinstance(node, ast.JoinedStr):
+        return "".join(_sql_template(part) if isinstance(part, ast.Constant) else _SLOT for part in node.values)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return _sql_template(node.left) + _sql_template(node.right)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod):
+        return re.sub(r"(?<!%)%(?:\([^)]*\))?[sdr]", _SLOT, _sql_template(node.left)).replace("%%", "%")
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "format":
+        return re.sub(r"\{[^{}]*\}", _SLOT, _sql_template(node.func.value))
+    return _SLOT
+
+
+def _interpolates_a_value(node: ast.AST) -> bool:
+    """True bila bagian dinamis berada di posisi nilai; parameter lain pada panggilan yang sama tidak menolong."""
+    template = _sql_template(node)
+    if _VALUE_AFTER_OPERATOR_RE.search(template):
+        return True
+    return any(template[:index].count("'") % 2 == 1 for index, char in enumerate(template) if char == _SLOT)
+
+
+def find_sql_injection(path: Path, content: str) -> list[dict[str, Any]]:
+    """Temuan SQL dinamis: {severity, line, message}.
+
+    Python dianalisis lewat AST pada panggilan `execute`/`executemany`:
+    - CRITICAL: SQL dirakit dinamis TANPA argumen parameter, jadi nilai hampir
+      pasti disisipkan ke teks SQL (`f"... WHERE id = {user_id}"`).
+    - MEDIUM: SQL dinamis tetapi nilai dikirim lewat parameter; yang dinamis
+      biasanya potongan tetap, placeholder `IN (%s, ...)`, atau identifier dari
+      daftar tetap. Dilaporkan untuk dicek manual, tidak memblokir.
+    Berkas lain (dan Python yang tidak bisa di-parse) memakai pola regex lama.
+    """
+    if path.suffix == ".py":
+        try:
+            tree = ast.parse(content)
+        except (SyntaxError, ValueError):
+            tree = None
+        if tree is not None:
+            findings: list[dict[str, Any]] = []
+            for node in ast.walk(tree):
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                        and node.func.attr in _EXECUTE_ATTRS and node.args):
+                    continue
+                sql = node.args[0]
+                if (isinstance(sql, ast.Call) and sql.args
+                        and getattr(sql.func, "id", getattr(sql.func, "attr", "")) == "text"):
+                    sql = sql.args[0]  # SQLAlchemy text(...)
+                if not _is_dynamic_sql(sql) or not _SQL_KEYWORD_RE.search(_static_sql_text(sql)):
+                    continue
+                has_params = (
+                    (len(node.args) > 1 or any(k.arg in _PARAM_KEYWORDS for k in node.keywords))
+                    and not _interpolates_a_value(sql)
+                )
+                findings.append({
+                    "severity": "MEDIUM" if has_params else "CRITICAL",
+                    "line": node.lineno,
+                    "message": (
+                        "Dynamic SQL text with bound parameters: verify that only constant fragments, "
+                        "placeholders, or whitelisted identifiers are interpolated."
+                        if has_params else
+                        "SQL text is built dynamically without bound parameters; values are likely "
+                        "interpolated into the query."
+                    ),
+                })
+            return findings
+    return [
+        {"severity": "CRITICAL", "line": idx,
+         "message": "SQL query uses string concatenation with a variable."}
+        for idx, line in enumerate(content.splitlines(), start=1)
+        if _SQL_CONCAT_RE.search(line) or _SQL_QUOTED_TEMPLATE_RE.search(line)
+    ]
 
 
 @dataclass
@@ -466,8 +576,8 @@ def discover_codebase(root_path: Path) -> CodebaseProfile:
                     auth_conf = "HIGH"
                     auth_ev = str(p.relative_to(root))
                     break
-                # Security check: check for raw sql concatenation
-                if re.search(r"SELECT\s+.*\s+FROM\s+.*WHERE\s+.*['\"]\s*\+\s*\w+", t, re.IGNORECASE):
+                # Security check: SQL text built from values without bound parameters
+                if any(s["severity"] == "CRITICAL" for s in find_sql_injection(p, t)):
                     security_exceptions.append(
                         f"CRITICAL: Potential raw SQL concatenation detected in {p.relative_to(root)}. Do NOT reproduce this pattern!"
                     )
@@ -735,13 +845,18 @@ def audit_convention_drift(
         if f.suffix in (".js", ".ts", ".php", ".py"):
             try:
                 content = f.read_text(encoding="utf-8", errors="ignore")
-                if re.search(r"SELECT\s+.*\s+FROM\s+.*WHERE\s+.*['\"]\s*\+\s*\w+", content, re.IGNORECASE):
+                for temuan in find_sql_injection(f, content):
+                    blocking = temuan["severity"] == "CRITICAL"
                     violations.append({
-                        "severity": "CRITICAL",
-                        "code": "SECURITY_EXCEPTION_SQL_INJECTION",
-                        "file": str(rel),
-                        "message": "SQL query uses string concatenation. Security constraints prohibit reproducing insecure legacy patterns.",
-                        "corrective_action": "Use parameterized queries or ORM bindings (Precedence Rule: Safety > Legacy Convention)."
+                        "severity": temuan["severity"],
+                        "code": "SECURITY_EXCEPTION_SQL_INJECTION" if blocking else "SECURITY_REVIEW_DYNAMIC_SQL",
+                        "file": f"{rel}:{temuan['line']}",
+                        "message": temuan["message"],
+                        "corrective_action": (
+                            "Use parameterized queries or ORM bindings (Precedence Rule: Safety > Legacy Convention)."
+                            if blocking else
+                            "Confirm interpolated parts are constant fragments or whitelisted identifiers; keep values in parameters."
+                        ),
                     })
             except Exception:
                 pass
